@@ -21,14 +21,14 @@
             <div>
                 <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Pilih Akun Cabang / Pegawai</label>
                 <select id="staffSelect" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-amber-500 cursor-pointer">
-                    <option value="">-- Pilih Pegawai --</option>
-                    <option value="1" data-name="HILMI" data-gerai="ALFA" data-lokasi="CIBIRU HILIR" data-target="711000" data-pin="1111">1/8: Hilmi - Alfa Cibiru Hilir (PIN: 1111)</option>
-                    <option value="2" data-name="RIZKI" data-gerai="INDOMARET" data-lokasi="MARGAASIH" data-target="650000" data-pin="2222">2/8: Rizki - Indomaret Margaasih (PIN: 2222)</option>
-                    <option value="3" data-name="DANI" data-gerai="ALFAMART" data-lokasi="BUAH BATU" data-target="800000" data-pin="3333">3/8: Dani - Alfamart Buah Batu (PIN: 3333)</option>
-                    <option value="4" data-name="FAJAR" data-gerai="YOMART" data-lokasi="CICALENGKA" data-target="600000" data-pin="4444">4/8: Fajar - Yomart Cicalengka (PIN: 4444)</option>
-                    <option value="5" data-name="ANDI" data-gerai="ALFAMIDI" data-lokasi="RANCAEKEK" data-target="750000" data-pin="5555">5/8: Andi - Alfamidi Rancaekek (PIN: 5555)</option>
-                    <option value="6" data-name="BUDI" data-gerai="INDOMARET" data-lokasi="UJUNGBERUNG" data-target="700000" data-pin="6666">6/8: Budi - Indomaret Ujungberung (PIN: 6666)</option>
-                    <option value="7" data-name="SITI" data-gerai="ALFAMART" data-lokasi="ANTAPANI" data-target="850000" data-pin="7777">7/8: Siti - Alfamart Antapani (PIN: 7777)</option>
+                    <option value="">-- Pilih Pegawai & Cabang --</option>
+                    <option value="1" data-name="HILMI" data-gerai="ALFAMART" data-lokasi="CIBIRU HILIR" data-target="711000" data-pin="4821">1/7: Hilmi - Alfamart Cibiru Hilir (PIN: 4821)</option>
+                    <option value="2" data-name="FADHIL" data-gerai="ALFAMIDI" data-lokasi="CIPADUNG" data-target="650000" data-pin="7390">2/7: Fadhil - Alfamidi Cipadung (PIN: 7390)</option>
+                    <option value="3" data-name="IFFAN" data-gerai="YOMART" data-lokasi="CIPADUNG" data-target="600000" data-pin="1584">3/7: Iffan - Yomart Cipadung (PIN: 1584)</option>
+                    <option value="4" data-name="NOVA" data-gerai="ALFAMART" data-lokasi="PILAR BIRU" data-target="700000" data-pin="9265">4/7: Nova - Alfamart Pilar Biru (PIN: 9265)</option>
+                    <option value="5" data-name="RIZKI" data-gerai="ALFAMART" data-lokasi="VILLA BANDUNG INDAH" data-target="750000" data-pin="3147">5/7: Rizki - Alfamart Villa Bandung Indah (PIN: 3147)</option>
+                    <option value="6" data-name="ZAKI" data-gerai="ALFAMART" data-lokasi="PERMATA BIRU" data-target="680000" data-pin="5089">6/7: Zaki - Alfamart Permata Biru (PIN: 5089)</option>
+                    <option value="7" data-name="SUPYAN/UJE" data-gerai="PUJASERA" data-lokasi="CIGURUWIK" data-target="800000" data-pin="6213">7/7: Supyan/Uje - Pujasera Ciguruwik (PIN: 6213)</option>
                 </select>
             </div>
 
@@ -63,12 +63,9 @@
                 return;
             }
 
-            const correctPin = opt.getAttribute('data-pin');
-
-            if (pinInput !== correctPin) {
-                alert('PIN Akses Salah! Masukkan PIN yang benar untuk cabang ini.');
+            if (pinInput !== opt.getAttribute('data-pin')) {
+                alert('PIN Akses Salah! Masukkan PIN yang benar.');
                 document.getElementById('pinPegawai').value = '';
-                document.getElementById('pinPegawai').focus();
                 return;
             }
 
