@@ -35,7 +35,6 @@
             <a href="index.html" class="text-xs text-slate-400 hover:text-red-400 transition inline-block py-2 px-4">&larr; Kembali ke Beranda Utama</a>
         </div>
     </div>
-
     <script>
         lucide.createIcons();
         const GSHEET_URL = "https://script.google.com/macros/s/AKfycbwNO32MTPeQxQirXj_csL-6eXRJDBB0JBdQV0RSzQtzlF4OVk2rJTAPCDjxB_QhD38D/exec";
@@ -43,9 +42,7 @@
 
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
-            const u = document.getElementById('username').value.trim();
-            const p = document.getElementById('pin').value.trim();
-            if (u === 'owner' && p === '123456') {
+            if (document.getElementById('username').value.trim() === 'owner' && document.getElementById('pin').value.trim() === '123456') {
                 localStorage.setItem('kopsun_role', 'owner');
                 window.location.href = 'dashboard-owner.html';
             } else {
