@@ -52,7 +52,7 @@
             <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 shrink-0">
                 <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
                 <span class="text-xs text-slate-400">TANGGAL:</span>
-                <input type="date" id="inputTanggal" class="bg-transparent text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer" onchange="triggerAutoSync()">
+                <input type="date" id="inputTanggal" class="bg-transparent text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer" onchange="onDateChange()">
             </div>
         </div>
 
@@ -150,10 +150,111 @@
                         <span class="text-xs text-slate-400">gr</span>
                     </div>
                 </div>
+
+                <!-- TAMBAHAN 1: TABEL AMBIL GRAM & SISA GRAM -->
+                <div class="bg-slate-800 border border-slate-600 rounded-xl overflow-hidden shadow-md">
+                    <div class="bg-slate-900 py-1.5 text-[11px] font-bold text-slate-300 uppercase border-b border-slate-600 text-center">AMBIL GRAM & SISA GRAM</div>
+                    <table class="w-full text-[11px] text-center border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900/60 text-slate-400 text-[10px]">
+                                <th class="p-1.5 border-b border-r border-slate-700">BAHAN</th>
+                                <th class="p-1.5 border-b border-r border-slate-700">AMBIL GRAM</th>
+                                <th class="p-1.5 border-b border-slate-700">SISA GRAM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-1.5 border-b border-r border-slate-700 font-bold text-amber-400">DANCOW</td>
+                                <td class="p-1 border-b border-r border-slate-700">
+                                    <input type="number" id="inputAmbilDancow" class="w-full bg-slate-900 text-center font-semibold text-red-400 py-1 rounded border border-slate-700 focus:outline-none" value="0" oninput="triggerAutoSync()">
+                                </td>
+                                <td class="p-1.5 border-b border-slate-700 font-bold text-emerald-400" id="sisaDancowText">0 gr</td>
+                            </tr>
+                            <tr>
+                                <td class="p-1.5 border-r border-slate-700 font-bold text-sky-400">SKM</td>
+                                <td class="p-1 border-r border-slate-700">
+                                    <input type="number" id="inputAmbilSkm" class="w-full bg-slate-900 text-center font-semibold text-red-400 py-1 rounded border border-slate-700 focus:outline-none" value="0" oninput="triggerAutoSync()">
+                                </td>
+                                <td class="p-1.5 font-bold text-emerald-400" id="sisaSkmText">0 gr</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- TAMBAHAN 2: TARGET SEWA -->
+                <div class="bg-slate-800 border border-slate-600 rounded-xl p-3.5 shadow-md space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold uppercase text-slate-200 tracking-wide">TARGET SEWA</span>
+                        <span id="targetPersenBadge" class="text-[11px] font-bold bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded border border-amber-500/30">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-700">
+                        <div id="targetProgressBar" class="bg-amber-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div class="space-y-1 text-xs pt-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Target:</span>
+                            <span id="targetNominalText" class="font-bold text-slate-100">Rp0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Omset Kotor:</span>
+                            <span id="targetOmsetText" class="font-bold text-emerald-400">Rp0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Sisa Target:</span>
+                            <span id="targetSisaText" class="font-bold text-amber-400">Rp0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Setoran Tunai:</span>
+                            <span id="targetSetoranTunaiText" class="font-bold text-blue-400">Rp0</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
         </div>
 
+        <!-- TAMBAHAN 3: TABEL KARTU STOK PRODUK -->
+        <div class="bg-slate-800 p-3 sm:p-4 rounded-xl border border-slate-700 shadow-md space-y-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">KARTU STOK PRODUK</h2>
+            <div class="border border-slate-600 rounded-lg overflow-x-auto">
+                <table class="w-full text-[11px] text-center border-collapse min-w-[900px]">
+                    <thead>
+                        <tr class="bg-slate-900 text-slate-200 font-bold uppercase">
+                            <th rowspan="2" class="p-2 border border-slate-600 w-24">TANGGAL</th>
+                            <th colspan="4" class="p-1.5 border border-slate-600 text-amber-400">KOPI 22 GRAM</th>
+                            <th colspan="4" class="p-1.5 border border-slate-600 text-emerald-400">DANCOW 1 KG</th>
+                            <th colspan="4" class="p-1.5 border border-slate-600 text-sky-400">CUP</th>
+                        </tr>
+                        <tr class="bg-slate-900 text-slate-400 text-[10px]">
+                            <th class="p-1 border border-slate-600">MASUK</th>
+                            <th class="p-1 border border-slate-600">HARGA</th>
+                            <th class="p-1 border border-slate-600">KELUAR</th>
+                            <th class="p-1 border border-slate-600 text-amber-400">SISA</th>
+                            <th class="p-1 border border-slate-600">MASUK</th>
+                            <th class="p-1 border border-slate-600">HARGA</th>
+                            <th class="p-1 border border-slate-600">KELUAR</th>
+                            <th class="p-1 border border-slate-600 text-amber-400">SISA</th>
+                            <th class="p-1 border border-slate-600">MASUK</th>
+                            <th class="p-1 border border-slate-600">HARGA</th>
+                            <th class="p-1 border border-slate-600">KELUAR</th>
+                            <th class="p-1 border border-slate-600 text-amber-400">SISA</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelKartuStokBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="historyModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                <h2 class="text-sm font-bold uppercase tracking-wide">Riwayat Arsip</h2>
+                <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded bg-slate-700 cursor-pointer">Tutup</button>
+            </div>
+            <div id="historyModalList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
     </div>
 
     <script>
@@ -170,7 +271,6 @@
         document.getElementById('infoLokasi').innerText = activeStaff.lokasi;
         document.getElementById('infoTarget').innerText = 'Rp' + Number(activeStaff.targetSewa || 0).toLocaleString('id-ID');
         document.getElementById('infoPegawai').innerText = activeStaff.namaPegawai;
-        document.getElementById('inputTanggal').valueAsDate = new Date();
 
         const pemBody = document.getElementById('tabelPemasukanBody');
         let pemHTML = '';
@@ -200,9 +300,132 @@
         }
         pengBody.innerHTML = pengHTML;
 
-        let globalReportData = {};
+        // Render 15 baris Kartu Stok Produk
+        const stokBody = document.getElementById('tabelKartuStokBody');
+        let stokHTML = '';
+        for (let i = 1; i <= 15; i++) {
+            stokHTML += `
+                <tr class="hover:bg-slate-700/30">
+                    <td class="p-1 border border-slate-700"><input type="text" class="w-full bg-transparent text-center text-slate-400 focus:outline-none stok-tgl" data-row="${i}" placeholder="Tgl" oninput="triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-kopi-msk" data-row="${i}" value="0" oninput="calculateAll(); triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-kopi-hrg" data-row="${i}" value="0" oninput="triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-kopi-klr" data-row="${i}" value="0" oninput="calculateAll(); triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700 font-bold text-amber-400" id="stok_kopi_sisa_${i}">0</td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-dancow-msk" data-row="${i}" value="0" oninput="calculateAll(); triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-dancow-hrg" data-row="${i}" value="0" oninput="triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-dancow-klr" data-row="${i}" value="0" oninput="calculateAll(); triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700 font-bold text-amber-400" id="stok_dancow_sisa_${i}">0</td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-cup-msk" data-row="${i}" value="0" oninput="calculateAll(); triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-cup-hrg" data-row="${i}" value="0" oninput="triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-cup-klr" data-row="${i}" value="0" oninput="calculateAll(); triggerAutoSync()"></td>
+                    <td class="p-1 border border-slate-700 font-bold text-amber-400" id="stok_cup_sisa_${i}">0</td>
+                </tr>
+            `;
+        }
+        stokBody.innerHTML = stokHTML;
 
-        function calculateAll() {
+        let globalReportData = {};
+        let isHydrating = false;
+
+        function getReportStorageKey(staffId, tanggal) {
+            return `kopsun_report_staff_${staffId}_${tanggal}`;
+        }
+
+        function resetFormFields() {
+            document.getElementById('inputDancowGram').value = 0;
+            document.getElementById('inputSkmGram').value = 0;
+            document.getElementById('inputAmbilDancow').value = 0;
+            document.getElementById('inputAmbilSkm').value = 0;
+
+            for (let i = 1; i <= 30; i++) {
+                document.querySelector(`.pem-ket[data-row="${i}"]`).value = '';
+                document.querySelector(`.pem-tunai[data-row="${i}"]`).value = 0;
+                document.querySelector(`.pem-qris[data-row="${i}"]`).value = 0;
+            }
+            for (let i = 1; i <= 32; i++) {
+                document.querySelector(`.peng-ket[data-row="${i}"]`).value = '';
+                document.querySelector(`.peng-val[data-row="${i}"]`).value = 0;
+            }
+            for (let i = 1; i <= 15; i++) {
+                document.querySelector(`.stok-tgl[data-row="${i}"]`).value = '';
+                document.querySelector(`.stok-kopi-msk[data-row="${i}"]`).value = 0;
+                document.querySelector(`.stok-kopi-hrg[data-row="${i}"]`).value = 0;
+                document.querySelector(`.stok-kopi-klr[data-row="${i}"]`).value = 0;
+                document.querySelector(`.stok-dancow-msk[data-row="${i}"]`).value = 0;
+                document.querySelector(`.stok-dancow-hrg[data-row="${i}"]`).value = 0;
+                document.querySelector(`.stok-dancow-klr[data-row="${i}"]`).value = 0;
+                document.querySelector(`.stok-cup-msk[data-row="${i}"]`).value = 0;
+                document.querySelector(`.stok-cup-hrg[data-row="${i}"]`).value = 0;
+                document.querySelector(`.stok-cup-klr[data-row="${i}"]`).value = 0;
+            }
+        }
+
+        function loadReportForCurrentDate() {
+            isHydrating = true;
+            resetFormFields();
+
+            const tanggal = document.getElementById('inputTanggal').value;
+            const exactKey = getReportStorageKey(activeStaff.staffId, tanggal);
+            const legacyKey = 'kopsun_report_staff_' + activeStaff.staffId;
+
+            let saved = JSON.parse(localStorage.getItem(exactKey) || 'null');
+            if (!saved) {
+                const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+                if (legacy && legacy.tanggal === tanggal) {
+                    saved = legacy;
+                }
+            }
+
+            if (saved) {
+                document.getElementById('inputDancowGram').value = saved.dancowGram ?? 0;
+                document.getElementById('inputSkmGram').value = saved.skmGram ?? 0;
+                document.getElementById('inputAmbilDancow').value = saved.ambilDancow ?? 0;
+                document.getElementById('inputAmbilSkm').value = saved.ambilSkm ?? 0;
+
+                (saved.pemasukanRows || []).forEach((row, idx) => {
+                    const i = idx + 1;
+                    if (i <= 30) {
+                        document.querySelector(`.pem-ket[data-row="${i}"]`).value = row.ket ?? '';
+                        document.querySelector(`.pem-tunai[data-row="${i}"]`).value = row.tunai ?? 0;
+                        document.querySelector(`.pem-qris[data-row="${i}"]`).value = row.qris ?? 0;
+                    }
+                });
+
+                (saved.pengeluaranRows || []).forEach((row, idx) => {
+                    const i = idx + 1;
+                    if (i <= 32) {
+                        document.querySelector(`.peng-ket[data-row="${i}"]`).value = row.ket ?? '';
+                        document.querySelector(`.peng-val[data-row="${i}"]`).value = row.val ?? 0;
+                    }
+                });
+
+                (saved.kartuStokRows || []).forEach((row, idx) => {
+                    const i = idx + 1;
+                    if (i <= 15) {
+                        document.querySelector(`.stok-tgl[data-row="${i}"]`).value = row.tgl ?? '';
+                        document.querySelector(`.stok-kopi-msk[data-row="${i}"]`).value = row.kopiMasuk ?? 0;
+                        document.querySelector(`.stok-kopi-hrg[data-row="${i}"]`).value = row.kopiHarga ?? 0;
+                        document.querySelector(`.stok-kopi-klr[data-row="${i}"]`).value = row.kopiKeluar ?? 0;
+                        document.querySelector(`.stok-dancow-msk[data-row="${i}"]`).value = row.dancowMasuk ?? 0;
+                        document.querySelector(`.stok-dancow-hrg[data-row="${i}"]`).value = row.dancowHarga ?? 0;
+                        document.querySelector(`.stok-dancow-klr[data-row="${i}"]`).value = row.dancowKeluar ?? 0;
+                        document.querySelector(`.stok-cup-msk[data-row="${i}"]`).value = row.cupMasuk ?? 0;
+                        document.querySelector(`.stok-cup-hrg[data-row="${i}"]`).value = row.cupHarga ?? 0;
+                        document.querySelector(`.stok-cup-klr[data-row="${i}"]`).value = row.cupKeluar ?? 0;
+                    }
+                });
+            }
+
+            calculateAll(false);
+            isHydrating = false;
+        }
+
+        function onDateChange() {
+            loadReportForCurrentDate();
+            triggerAutoSync();
+        }
+
+        function calculateAll(shouldSave = true) {
             let totalTunai = 0, totalQris = 0, totalPengeluaran = 0;
 
             for (let i = 1; i <= 30; i++) {
@@ -221,6 +444,61 @@
             document.getElementById('cardTotalPendapatan').innerText = 'Rp' + totalPendapatanKotor.toLocaleString('id-ID');
             document.getElementById('cardTotalPengeluaran').innerText = 'Rp' + totalPengeluaran.toLocaleString('id-ID');
 
+            // Hitung Ambil Gram & Sisa Gram
+            const dancowGram = Number(document.getElementById('inputDancowGram').value) || 0;
+            const skmGram = Number(document.getElementById('inputSkmGram').value) || 0;
+            const ambilDancow = Number(document.getElementById('inputAmbilDancow').value) || 0;
+            const ambilSkm = Number(document.getElementById('inputAmbilSkm').value) || 0;
+            const sisaDancow = dancowGram - ambilDancow;
+            const sisaSkm = skmGram - ambilSkm;
+
+            document.getElementById('sisaDancowText').innerText = sisaDancow.toLocaleString('id-ID') + ' gr';
+            document.getElementById('sisaSkmText').innerText = sisaSkm.toLocaleString('id-ID') + ' gr';
+
+            // Hitung Target Sewa
+            const targetNominal = Number(activeStaff.targetSewa || 0);
+            const sisaTarget = Math.max(0, targetNominal - totalPendapatanKotor);
+            const persenTarget = targetNominal > 0 ? Math.min(100, Math.round((totalPendapatanKotor / targetNominal) * 100)) : 0;
+            const setoranTunai = Math.max(0, totalTunai - totalPengeluaran);
+
+            document.getElementById('targetPersenBadge').innerText = persenTarget + '%';
+            document.getElementById('targetProgressBar').style.width = persenTarget + '%';
+            document.getElementById('targetNominalText').innerText = 'Rp' + targetNominal.toLocaleString('id-ID');
+            document.getElementById('targetOmsetText').innerText = 'Rp' + totalPendapatanKotor.toLocaleString('id-ID');
+            document.getElementById('targetSisaText').innerText = 'Rp' + sisaTarget.toLocaleString('id-ID');
+            document.getElementById('targetSetoranTunaiText').innerText = 'Rp' + setoranTunai.toLocaleString('id-ID');
+
+            // Hitung Kartu Stok Produk (kumulatif per baris)
+            let runKopi = 0, runDancow = 0, runCup = 0;
+            let kartuStokRowsData = [];
+            for (let i = 1; i <= 15; i++) {
+                const tglStok = document.querySelector(`.stok-tgl[data-row="${i}"]`).value;
+                const kMsk = Number(document.querySelector(`.stok-kopi-msk[data-row="${i}"]`).value) || 0;
+                const kHrg = Number(document.querySelector(`.stok-kopi-hrg[data-row="${i}"]`).value) || 0;
+                const kKlr = Number(document.querySelector(`.stok-kopi-klr[data-row="${i}"]`).value) || 0;
+                runKopi = runKopi + kMsk - kKlr;
+                document.getElementById(`stok_kopi_sisa_${i}`).innerText = runKopi;
+
+                const dMsk = Number(document.querySelector(`.stok-dancow-msk[data-row="${i}"]`).value) || 0;
+                const dHrg = Number(document.querySelector(`.stok-dancow-hrg[data-row="${i}"]`).value) || 0;
+                const dKlr = Number(document.querySelector(`.stok-dancow-klr[data-row="${i}"]`).value) || 0;
+                runDancow = runDancow + dMsk - dKlr;
+                document.getElementById(`stok_dancow_sisa_${i}`).innerText = runDancow;
+
+                const cMsk = Number(document.querySelector(`.stok-cup-msk[data-row="${i}"]`).value) || 0;
+                const cHrg = Number(document.querySelector(`.stok-cup-hrg[data-row="${i}"]`).value) || 0;
+                const cKlr = Number(document.querySelector(`.stok-cup-klr[data-row="${i}"]`).value) || 0;
+                runCup = runCup + cMsk - cKlr;
+                document.getElementById(`stok_cup_sisa_${i}`).innerText = runCup;
+
+                kartuStokRowsData.push({
+                    tgl: tglStok,
+                    kopiMasuk: kMsk, kopiHarga: kHrg, kopiKeluar: kKlr, kopiSisa: runKopi,
+                    dancowMasuk: dMsk, dancowHarga: dHrg, dancowKeluar: dKlr, dancowSisa: runDancow,
+                    cupMasuk: cMsk, cupHarga: cHrg, cupKeluar: cKlr, cupSisa: runCup
+                });
+            }
+
             let pemasukanRowsData = [];
             for (let i = 1; i <= 30; i++) {
                 pemasukanRowsData.push({
@@ -238,30 +516,43 @@
                 });
             }
 
+            const tanggal = document.getElementById('inputTanggal').value;
             globalReportData = {
                 staffId: activeStaff.staffId,
                 namaPegawai: activeStaff.namaPegawai,
                 gerai: activeStaff.gerai,
                 lokasi: activeStaff.lokasi,
                 targetSewa: activeStaff.targetSewa,
-                tanggal: document.getElementById('inputTanggal').value,
+                sisaTargetSewa: sisaTarget,
+                persenTargetSewa: persenTarget,
+                setoranTunai,
+                tanggal,
                 totalTunai,
                 totalQris,
                 totalPengeluaranVal: totalPengeluaran,
                 totalPendapatanKotor,
-                dancowGram: document.getElementById('inputDancowGram').value,
-                skmGram: document.getElementById('inputSkmGram').value,
+                dancowGram,
+                skmGram,
+                ambilDancow,
+                sisaDancow,
+                ambilSkm,
+                sisaSkm,
                 pemasukanRows: pemasukanRowsData,
                 pengeluaranRows: pengeluaranRowsData,
+                kartuStokRows: kartuStokRowsData,
                 timestamp: new Date().toISOString()
             };
 
-            localStorage.setItem('kopsun_report_staff_' + activeStaff.staffId, JSON.stringify(globalReportData));
+            if (shouldSave && !isHydrating) {
+                localStorage.setItem(getReportStorageKey(activeStaff.staffId, tanggal), JSON.stringify(globalReportData));
+                localStorage.setItem('kopsun_report_staff_' + activeStaff.staffId, JSON.stringify(globalReportData));
+            }
         }
 
         let syncTimer;
         function triggerAutoSync() {
-            calculateAll();
+            if (isHydrating) return;
+            calculateAll(true);
             clearTimeout(syncTimer);
             document.getElementById('syncStatusText').innerText = 'Menyinkronkan...';
             document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
@@ -284,7 +575,7 @@
         }
 
         function saveArchiveManual() {
-            calculateAll();
+            calculateAll(true);
             let archives = JSON.parse(localStorage.getItem('kopsun_archives_' + activeStaff.staffId) || '[]');
             archives.unshift({ ...globalReportData, archiveId: Date.now() });
             localStorage.setItem('kopsun_archives_' + activeStaff.staffId, JSON.stringify(archives));
@@ -307,32 +598,47 @@
                 </div>`;
             });
             document.getElementById('historyModalList').innerHTML = html;
-            document.getElementById('historyModal').classList.remove('hidden');
+            const modal = document.getElementById('historyModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function closeHistoryModal() {
-            document.getElementById('historyModal').classList.add('hidden');
+            const modal = document.getElementById('historyModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         function exportExcel() {
+            calculateAll(true);
             let wb = XLSX.utils.book_new();
-            let ws = XLSX.utils.aoa_to_sheet([["LAPORAN OMSET KOPSUN"], [activeStaff.namaPegawai]]);
+            let ws = XLSX.utils.aoa_to_sheet([
+                ["LAPORAN OMSET KOPSUN"],
+                ["Pegawai", activeStaff.namaPegawai, "Tanggal", globalReportData.tanggal],
+                ["Total Pendapatan", globalReportData.totalPendapatanKotor, "Total Pengeluaran", globalReportData.totalPengeluaranVal],
+                ["Target Sewa", globalReportData.targetSewa, "Sisa Target", globalReportData.sisaTargetSewa],
+                ["Dancow Sisa (gr)", globalReportData.sisaDancow, "SKM Sisa (gr)", globalReportData.sisaSkm]
+            ]);
             XLSX.utils.book_append_sheet(wb, ws, "Laporan");
-            XLSX.writeFile(wb, `Laporan_${activeStaff.namaPegawai}.xlsx`);
+            XLSX.writeFile(wb, `Laporan_${activeStaff.namaPegawai}_${globalReportData.tanggal}.xlsx`);
         }
 
         function shareWhatsApp() {
-            calculateAll();
-            let text = `*LAPORAN KOPSUN*%0aPegawai: ${activeStaff.namaPegawai}%0aTotal: Rp${globalReportData.totalPendapatanKotor.toLocaleString('id-ID')}`;
+            calculateAll(true);
+            let text = `*LAPORAN KOPSUN*%0aTanggal: ${globalReportData.tanggal}%0aPegawai: ${activeStaff.namaPegawai}%0aTotal: Rp${globalReportData.totalPendapatanKotor.toLocaleString('id-ID')}%0aTarget: Rp${Number(globalReportData.targetSewa).toLocaleString('id-ID')} (${globalReportData.persenTargetSewa}%)%0aSisa Dancow: ${globalReportData.sisaDancow} gr | Sisa SKM: ${globalReportData.sisaSkm} gr`;
             window.open(`https://wa.me/?text=${text}`, '_blank');
         }
 
         function logoutPegawai() {
+            calculateAll(true);
             localStorage.removeItem('kopsun_active_staff');
             window.location.href = 'login-pegawai.html';
         }
 
-        window.onload = () => { calculateAll(); };
+        window.onload = () => {
+            document.getElementById('inputTanggal').valueAsDate = new Date();
+            loadReportForCurrentDate();
+        };
     </script>
 </body>
 </html>
