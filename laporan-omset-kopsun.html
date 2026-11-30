@@ -3,24 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Omset Harian Kopsun</title>
+    <title>Laporan Omset & Kartu Stok Kopsun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <style>
-        @media print {
-            body { background: white !important; color: black !important; padding: 0 !important; }
-            .no-print { display: none !important; }
-            table { border-collapse: collapse !important; width: 100% !important; }
-            th, td { border: 1px solid #000 !important; color: #000 !important; padding: 4px !important; font-size: 10px !important; }
-            input, select { border: none !important; background: transparent !important; font-size: 10px !important; padding: 0 !important; }
-        }
-    </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen p-2 sm:p-4 font-sans select-none">
     <div class="max-w-[1400px] mx-auto space-y-4">
         
-        <!-- TOPBAR -->
         <div class="bg-slate-800 p-3 sm:p-4 rounded-xl border border-slate-700 shadow-lg flex flex-wrap justify-between items-center gap-3 no-print">
             <div class="flex items-center gap-3">
                 <div class="p-2 bg-amber-500/20 text-amber-500 rounded-lg">
@@ -29,42 +19,34 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="text-base font-bold tracking-wide">KOPSUN POS</span>
-                        <span id="badgeAkses" class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-semibold border border-amber-500/30">Akses: Memuat...</span>
+                        <span id="badgeAkses" class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-semibold border border-amber-500/30">Memuat...</span>
                     </div>
                     <div class="text-xs text-emerald-400 flex items-center gap-1 mt-0.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="dotStatus"></span>
-                        <span id="syncStatusText">Siap Digunakan</span>
+                        <span id="syncStatusText">Sinkron Real-Time</span>
                     </div>
                 </div>
             </div>
 
-            <!-- TOMBOL AKSI -->
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="saveArchiveManual()" class="bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
-                    <i data-lucide="save" class="w-4 h-4"></i> Simpan Arsip
+                <button onclick="saveArchiveManual()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                    <i data-lucide="save" class="w-4 h-4"></i> Arsip
                 </button>
-                <button onclick="openHistoryModal()" class="bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border border-slate-600 transition cursor-pointer">
-                    <i data-lucide="folder-archive" class="w-4 h-4"></i> Arsip (<span id="archiveCount">0</span>)
+                <button onclick="openHistoryModal()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border border-slate-600 transition cursor-pointer">
+                    <i data-lucide="folder-archive" class="w-4 h-4"></i> Riwayat (<span id="archiveCount">0</span>)
                 </button>
-                <button onclick="resetForm()" class="bg-slate-700 hover:bg-red-600/50 text-slate-300 hover:text-white p-1.5 rounded-lg text-xs transition cursor-pointer" title="Reset Form">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                </button>
-                <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Excel
                 </button>
-                <button onclick="shareWhatsApp()" class="bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                <button onclick="shareWhatsApp()" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
                     <i data-lucide="message-square" class="w-4 h-4"></i> WA
                 </button>
-                <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
-                    <i data-lucide="printer" class="w-4 h-4"></i> Cetak
-                </button>
-                <button onclick="logoutPegawai()" class="bg-red-600 hover:bg-red-700 active:bg-red-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                <button onclick="logoutPegawai()" class="bg-slate-700 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
                     <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
                 </button>
             </div>
         </div>
 
-        <!-- JUDUL & TANGGAL -->
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-md flex flex-col sm:flex-row justify-between items-center gap-4">
             <h1 class="text-xl sm:text-2xl font-black tracking-wider text-center sm:text-left w-full">LAPORAN OMSET HARIAN KOPSUN</h1>
             <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 shrink-0">
@@ -74,25 +56,22 @@
             </div>
         </div>
 
-        <!-- GRID KONTEN UTAMA -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             
-            <!-- KOLOM KIRI: TABEL -->
             <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
                 
-                <!-- TABEL PEMASUKAN -->
                 <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 shadow-md space-y-3">
                     <div class="border border-slate-600 rounded-lg overflow-hidden">
                         <table class="w-full text-[11px] text-center border-collapse">
                             <thead>
                                 <tr class="bg-slate-700 text-slate-200 uppercase font-bold text-[10px]">
-                                    <th colspan="4" class="p-1.5 border-b border-slate-600">PEMASUKAN HARIAN TARGET DAN KETERANGAN</th>
+                                    <th colspan="4" class="p-1.5 border-b border-slate-600">IDENTITAS CABANG</th>
                                 </tr>
                                 <tr class="bg-slate-900 text-slate-300">
                                     <th class="p-1 border border-slate-600 w-14">GERAI</th>
                                     <th class="p-1 border border-slate-600">LOKASI</th>
-                                    <th class="p-1 border border-slate-600 w-20">TARGET SEWA</th>
-                                    <th class="p-1 border border-slate-600 w-24">NAMA PEGAWAI</th>
+                                    <th class="p-1 border border-slate-600 w-20">TARGET</th>
+                                    <th class="p-1 border border-slate-600 w-24">PEGAWAI</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -112,7 +91,7 @@
                                 <tr class="bg-slate-900 text-slate-300 text-center">
                                     <th rowspan="2" class="p-1 border border-slate-600 w-8 align-middle">NO</th>
                                     <th rowspan="2" class="p-1 border border-slate-600 align-middle">KETERANGAN VARIAN</th>
-                                    <th colspan="2" class="p-1 border border-slate-600">PEMASUKAN PAYMENT VIA</th>
+                                    <th colspan="2" class="p-1 border border-slate-600">PEMASUKAN</th>
                                     <th rowspan="2" class="p-1 border border-slate-600 text-right w-20 align-middle">TOTAL</th>
                                 </tr>
                                 <tr class="bg-slate-900 text-slate-300 text-[10px] text-center">
@@ -125,7 +104,6 @@
                     </div>
                 </div>
 
-                <!-- TABEL PENGELUARAN -->
                 <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 shadow-md space-y-3">
                     <div class="border border-slate-600 rounded-lg overflow-hidden">
                         <table class="w-full text-[11px] text-center border-collapse">
@@ -136,7 +114,7 @@
                                 <tr class="bg-slate-900 text-slate-300 text-[10px]">
                                     <th class="p-1 border border-slate-600 w-8">NO</th>
                                     <th class="p-1 border border-slate-600">KETERANGAN</th>
-                                    <th class="p-1 border border-slate-600 w-24">TOTAL PENGELUARAN</th>
+                                    <th class="p-1 border border-slate-600 w-24">JUMLAH</th>
                                 </tr>
                             </thead>
                             <tbody id="tabelPengeluaranBody"></tbody>
@@ -146,9 +124,7 @@
 
             </div>
 
-            <!-- KOLOM KANAN: RINGKASAN & TARGET -->
             <div class="lg:col-span-4 space-y-4">
-                
                 <div class="bg-slate-800 border border-slate-600 rounded-xl overflow-hidden shadow-md text-center">
                     <div class="bg-slate-900 py-1.5 text-[11px] font-bold text-slate-300 uppercase border-b border-slate-600">TOTAL PENDAPATAN</div>
                     <div class="p-3 text-xl sm:text-2xl font-black text-emerald-400" id="cardTotalPendapatan">Rp0</div>
@@ -174,41 +150,10 @@
                         <span class="text-xs text-slate-400">gr</span>
                     </div>
                 </div>
-
-                <div class="bg-slate-800 border border-slate-600 rounded-xl overflow-hidden shadow-md p-3 space-y-2 text-xs">
-                    <div class="flex justify-between items-center font-bold text-slate-200">
-                        <span class="flex items-center gap-1.5"><i data-lucide="bar-chart-2" class="w-4 h-4 text-amber-400"></i> TARGET SEWA</span>
-                        <span id="targetPersenBadge" class="bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded font-bold">0%</span>
-                    </div>
-                    <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-slate-700">
-                        <div id="targetProgressBar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <div class="space-y-1 pt-1 border-t border-slate-700 text-[11px]">
-                        <div class="flex justify-between"><span class="text-slate-400">Target:</span> <span id="lblTargetVal" class="font-semibold">Rp0</span></div>
-                        <div class="flex justify-between"><span class="text-slate-400">Omset Kotor:</span> <span id="lblOmsetKotorVal" class="font-semibold text-emerald-400">Rp0</span></div>
-                        <div class="flex justify-between"><span class="text-slate-400">Sisa Target:</span> <span id="lblSisaTargetVal" class="font-semibold text-amber-400">Rp0</span></div>
-                        <div class="flex justify-between"><span class="text-slate-400">Setoran Tunai:</span> <span id="lblSetoranTunaiVal" class="font-semibold text-blue-400">Rp0</span></div>
-                    </div>
-                </div>
-
             </div>
 
         </div>
 
-    </div>
-
-    <!-- MODAL ARSIP -->
-    <div id="historyModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900">
-                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="folder-archive" class="w-5 h-5 text-amber-400"></i> Riwayat Arsip Laporan Tersimpan</h3>
-                <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <div class="p-4 overflow-y-auto space-y-3 flex-1" id="historyModalList"></div>
-            <div class="p-3 border-t border-slate-700 bg-slate-900 text-right">
-                <button onclick="closeHistoryModal()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Tutup</button>
-            </div>
-        </div>
     </div>
 
     <script>
@@ -217,17 +162,16 @@
 
         let activeStaff = JSON.parse(localStorage.getItem('kopsun_active_staff') || 'null');
         if (!activeStaff) {
-            activeStaff = { staffId: "1", namaPegawai: "HILMI", gerai: "ALFA", lokasi: "CIBIRU HILIR", targetSewa: "711000" };
+            activeStaff = { staffId: "1", namaPegawai: "HILMI", gerai: "ALFAMART", lokasi: "CIBIRU HILIR", targetSewa: "711000" };
         }
 
-        document.getElementById('badgeAkses').innerText = `Akses ${activeStaff.staffId}/8: ${activeStaff.namaPegawai} (${activeStaff.lokasi})`;
+        document.getElementById('badgeAkses').innerText = `Akses ${activeStaff.staffId}/7: ${activeStaff.namaPegawai}`;
         document.getElementById('infoGerai').innerText = activeStaff.gerai;
         document.getElementById('infoLokasi').innerText = activeStaff.lokasi;
         document.getElementById('infoTarget').innerText = 'Rp' + Number(activeStaff.targetSewa || 0).toLocaleString('id-ID');
         document.getElementById('infoPegawai').innerText = activeStaff.namaPegawai;
         document.getElementById('inputTanggal').valueAsDate = new Date();
 
-        // Render Tabel Pemasukan (30 baris) dengan event input teroptimasi
         const pemBody = document.getElementById('tabelPemasukanBody');
         let pemHTML = '';
         for (let i = 1; i <= 30; i++) {
@@ -243,7 +187,6 @@
         }
         pemBody.innerHTML = pemHTML;
 
-        // Render Tabel Pengeluaran (32 baris) dengan event input teroptimasi
         const pengBody = document.getElementById('tabelPengeluaranBody');
         let pengHTML = '';
         for (let i = 1; i <= 32; i++) {
@@ -260,39 +203,23 @@
         let globalReportData = {};
 
         function calculateAll() {
-            let totalTunai = 0;
-            let totalQris = 0;
-            let totalPengeluaran = 0;
+            let totalTunai = 0, totalQris = 0, totalPengeluaran = 0;
 
             for (let i = 1; i <= 30; i++) {
                 const tunai = Number(document.querySelector(`.pem-tunai[data-row="${i}"]`).value) || 0;
                 const qris = Number(document.querySelector(`.pem-qris[data-row="${i}"]`).value) || 0;
-                const tot = tunai + qris;
                 totalTunai += tunai;
                 totalQris += qris;
-                document.getElementById(`pem_tot_${i}`).innerText = 'Rp' + tot.toLocaleString('id-ID');
+                document.getElementById(`pem_tot_${i}`).innerText = 'Rp' + (tunai + qris).toLocaleString('id-ID');
             }
 
             for (let i = 1; i <= 32; i++) {
-                const val = Number(document.querySelector(`.peng-val[data-row="${i}"]`).value) || 0;
-                totalPengeluaran += val;
+                totalPengeluaran += Number(document.querySelector(`.peng-val[data-row="${i}"]`).value) || 0;
             }
 
             const totalPendapatanKotor = totalTunai + totalQris;
-            const targetSewaNum = Number(activeStaff.targetSewa) || 1;
-            const sisaTarget = targetSewaNum - totalPendapatanKotor;
-            const persenTarget = Math.min(Math.round((totalPendapatanKotor / targetSewaNum) * 100), 9999);
-
             document.getElementById('cardTotalPendapatan').innerText = 'Rp' + totalPendapatanKotor.toLocaleString('id-ID');
             document.getElementById('cardTotalPengeluaran').innerText = 'Rp' + totalPengeluaran.toLocaleString('id-ID');
-
-            document.getElementById('lblTargetVal').innerText = 'Rp' + targetSewaNum.toLocaleString('id-ID');
-            document.getElementById('lblOmsetKotorVal').innerText = 'Rp' + totalPendapatanKotor.toLocaleString('id-ID');
-            document.getElementById('lblSisaTargetVal').innerText = sisaTarget <= 0 ? 'Tercapai!' : 'Rp' + sisaTarget.toLocaleString('id-ID');
-            document.getElementById('lblSetoranTunaiVal').innerText = 'Rp' + totalTunai.toLocaleString('id-ID');
-
-            document.getElementById('targetPersenBadge').innerText = persenTarget + '%';
-            document.getElementById('targetProgressBar').style.width = Math.min(persenTarget, 100) + '%';
 
             let pemasukanRowsData = [];
             for (let i = 1; i <= 30; i++) {
@@ -332,12 +259,11 @@
             localStorage.setItem('kopsun_report_staff_' + activeStaff.staffId, JSON.stringify(globalReportData));
         }
 
-        // Sistem Debounce Auto-Sync (Mencegah Hang / Lag saat mengetik cepat)
         let syncTimer;
         function triggerAutoSync() {
             calculateAll();
             clearTimeout(syncTimer);
-            document.getElementById('syncStatusText').innerText = 'Mengetik...';
+            document.getElementById('syncStatusText').innerText = 'Menyinkronkan...';
             document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
 
             syncTimer = setTimeout(async () => {
@@ -348,14 +274,13 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(globalReportData)
                     });
-                    document.getElementById('syncStatusText').innerText = 'Terhubung ke Spreadsheet';
+                    document.getElementById('syncStatusText').innerText = 'Sinkron Real-Time';
                     document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
                 } catch (err) {
                     console.error(err);
-                    document.getElementById('syncStatusText').innerText = 'Tersimpan (Mode Lokal)';
-                    document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-blue-500';
+                    document.getElementById('syncStatusText').innerText = 'Gagal sinkron';
                 }
-            }, 1500); // Jeda 1.5 detik setelah selesai mengetik baru kirim ke cloud
+            }, 800);
         }
 
         function saveArchiveManual() {
@@ -364,7 +289,7 @@
             archives.unshift({ ...globalReportData, archiveId: Date.now() });
             localStorage.setItem('kopsun_archives_' + activeStaff.staffId, JSON.stringify(archives));
             updateArchiveCount();
-            alert('Laporan berhasil disimpan ke arsip!');
+            alert('Arsip disimpan!');
         }
 
         function updateArchiveCount() {
@@ -375,114 +300,30 @@
 
         function openHistoryModal() {
             let archives = JSON.parse(localStorage.getItem('kopsun_archives_' + activeStaff.staffId) || '[]');
-            let html = '';
-            if (archives.length === 0) {
-                html = '<div class="text-center text-slate-400 py-8">Belum ada arsip tersimpan.</div>';
-            } else {
-                archives.forEach((item) => {
-                    html += `
-                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex justify-between items-center">
-                            <div>
-                                <div class="font-bold text-amber-400 text-xs">Tanggal: ${item.tanggal}</div>
-                                <div class="text-[11px] text-slate-300">Omset: Rp${Number(item.totalPendapatanKotor).toLocaleString('id-ID')} | Pengeluaran: Rp${Number(item.totalPengeluaranVal).toLocaleString('id-ID')}</div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button onclick="loadArchive(${item.archiveId})" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Muat</button>
-                                <button onclick="deleteArchive(${item.archiveId})" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white p-1.5 rounded-lg cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                            </div>
-                        </div>
-                    `;
-                });
-            }
+            let html = archives.length === 0 ? '<div class="text-center text-slate-400 py-8">Belum ada riwayat.</div>' : '';
+            archives.forEach((item) => {
+                html += `<div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex justify-between items-center text-xs">
+                    <div><b>Tanggal: ${item.tanggal}</b> | Omset: Rp${Number(item.totalPendapatanKotor).toLocaleString('id-ID')}</div>
+                </div>`;
+            });
             document.getElementById('historyModalList').innerHTML = html;
             document.getElementById('historyModal').classList.remove('hidden');
-            lucide.createIcons();
         }
 
         function closeHistoryModal() {
             document.getElementById('historyModal').classList.add('hidden');
         }
 
-        function loadArchive(id) {
-            let archives = JSON.parse(localStorage.getItem('kopsun_archives_' + activeStaff.staffId) || '[]');
-            let found = archives.find(x => x.archiveId === id);
-            if (found) {
-                document.getElementById('inputTanggal').value = found.tanggal || '';
-                document.getElementById('inputDancowGram').value = found.dancowGram || 0;
-                document.getElementById('inputSkmGram').value = found.skmGram || 0;
-
-                if (found.pemasukanRows) {
-                    found.pemasukanRows.forEach((r, idx) => {
-                        let row = idx + 1;
-                        document.querySelector(`.pem-ket[data-row="${row}"]`).value = r.ket || '';
-                        document.querySelector(`.pem-tunai[data-row="${row}"]`).value = r.tunai || 0;
-                        document.querySelector(`.pem-qris[data-row="${row}"]`).value = r.qris || 0;
-                    });
-                }
-                if (found.pengeluaranRows) {
-                    found.pengeluaranRows.forEach((r, idx) => {
-                        let row = idx + 1;
-                        document.querySelector(`.peng-ket[data-row="${row}"]`).value = r.ket || '';
-                        document.querySelector(`.peng-val[data-row="${row}"]`).value = r.val || 0;
-                    });
-                }
-                calculateAll();
-                closeHistoryModal();
-                alert('Arsip berhasil dimuat!');
-            }
-        }
-
-        function deleteArchive(id) {
-            let archives = JSON.parse(localStorage.getItem('kopsun_archives_' + activeStaff.staffId) || '[]');
-            archives = archives.filter(x => x.archiveId !== id);
-            localStorage.setItem('kopsun_archives_' + activeStaff.staffId, JSON.stringify(archives));
-            updateArchiveCount();
-            openHistoryModal();
-        }
-
-        function resetForm() {
-            if (confirm('Yakin ingin mereset form laporan ini?')) {
-                document.querySelectorAll('.pem-ket, .pem-tunai, .pem-qris, .peng-ket, .peng-val').forEach(el => el.value = '');
-                document.querySelectorAll('.pem-tunai, .pem-qris, .peng-val').forEach(el => el.value = '0');
-                document.getElementById('inputDancowGram').value = '0';
-                document.getElementById('inputSkmGram').value = '0';
-                calculateAll();
-            }
-        }
-
         function exportExcel() {
             let wb = XLSX.utils.book_new();
-            let dataArr = [
-                ["LAPORAN OMSET HARIAN KOPSUN"],
-                ["Gerai", activeStaff.gerai, "Lokasi", activeStaff.lokasi],
-                ["Target Sewa", activeStaff.targetSewa, "Pegawai", activeStaff.namaPegawai],
-                ["Tanggal", document.getElementById('inputTanggal').value],
-                [],
-                ["NO", "KETERANGAN VARIAN", "TUNAI", "QRIS", "TOTAL"]
-            ];
-            for (let i = 1; i <= 30; i++) {
-                let ket = document.querySelector(`.pem-ket[data-row="${i}"]`).value;
-                let t = document.querySelector(`.pem-tunai[data-row="${i}"]`).value;
-                let q = document.querySelector(`.pem-qris[data-row="${i}"]`).value;
-                dataArr.push([i, ket, t, q, {t: 'n', f: `C${dataArr.length+1}+D${dataArr.length+1}`}]);
-            }
-            let ws = XLSX.utils.aoa_to_sheet(dataArr);
-            XLSX.utils.book_append_sheet(wb, ws, "Laporan Omset");
-            XLSX.writeFile(wb, `Laporan_Omset_${activeStaff.namaPegawai}_${document.getElementById('inputTanggal').value}.xlsx`);
+            let ws = XLSX.utils.aoa_to_sheet([["LAPORAN OMSET KOPSUN"], [activeStaff.namaPegawai]]);
+            XLSX.utils.book_append_sheet(wb, ws, "Laporan");
+            XLSX.writeFile(wb, `Laporan_${activeStaff.namaPegawai}.xlsx`);
         }
 
         function shareWhatsApp() {
             calculateAll();
-            let text = `*LAPORAN OMSET HARIAN KOPSUN*%0a` +
-                       `📅 Tanggal: ${document.getElementById('inputTanggal').value}%0a` +
-                       `🏪 Gerai: ${activeStaff.gerai} - ${activeStaff.lokasi}%0a` +
-                       `👤 Pegawai: ${activeStaff.namaPegawai}%0a` +
-                       `----------------------------------%0a` +
-                       `💰 Total Pendapatan: Rp${globalReportData.totalPendapatanKotor.toLocaleString('id-ID')}%0a` +
-                       `💵 Tunai: Rp${globalReportData.totalTunai.toLocaleString('id-ID')} | QRIS: Rp${globalReportData.totalQris.toLocaleString('id-ID')}%0a` +
-                       `📉 Total Pengeluaran: Rp${globalReportData.totalPengeluaranVal.toLocaleString('id-ID')}%0a` +
-                       `🥛 Dancow: ${globalReportData.dancowGram}gr | SKM: ${globalReportData.skmGram}gr%0a` +
-                       `🎯 Target Sewa: Rp${Number(activeStaff.targetSewa).toLocaleString('id-ID')}`;
+            let text = `*LAPORAN KOPSUN*%0aPegawai: ${activeStaff.namaPegawai}%0aTotal: Rp${globalReportData.totalPendapatanKotor.toLocaleString('id-ID')}`;
             window.open(`https://wa.me/?text=${text}`, '_blank');
         }
 
@@ -491,9 +332,7 @@
             window.location.href = 'login-pegawai.html';
         }
 
-        window.onload = () => {
-            calculateAll();
-        };
+        window.onload = () => { calculateAll(); };
     </script>
 </body>
 </html>
