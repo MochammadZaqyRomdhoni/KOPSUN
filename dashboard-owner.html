@@ -3,526 +3,293 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Owner - Rekap Seluruh Cabang Kopsun</title>
+    <title>Dashboard Owner - Kopsun POS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
-<body class="min-h-screen pb-16 text-slate-800">
-
-    <!-- Header Owner -->
-    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="p-2.5 bg-blue-600 rounded-xl shadow">
-                    <i data-lucide="crown" class="w-5 h-5 text-white"></i>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-3 sm:p-6 font-sans">
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <div class="bg-slate-800 p-4 sm:p-6 rounded-2xl border border-slate-700 shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 text-red-400 font-semibold text-xs uppercase tracking-wider mb-1">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i> Panel Hak Akses Owner Utama
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight">DASHBOARD OWNER KOPSUN</h1>
-                        <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 rounded-full">AKSES UTAMA (1/8)</span>
-                    </div>
-                    <p class="text-xs text-slate-400">Monitoring & Kalkulasi Gabungan 7 Cabang Pegawai</p>
-                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold">Rekapitulasi Semua Cabang Kopsun</h1>
+                <p class="text-slate-400 text-xs sm:text-sm">Pemantauan real-time seluruh omset, pengeluaran, dan kalkulasi gabungan 7 pegawai.</p>
             </div>
-
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="syncFromSpreadsheet()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                    <span>Refresh Data</span>
+                <button onclick="fetchDataFromCloud()" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sinkronisasi Data
                 </button>
-
-                <button onclick="exportAllBranchesToExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow flex items-center gap-1.5 transition">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                    <span>Download Master Spreadsheet (.xlsx)</span>
+                <button onclick="downloadMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Download Master (.xlsx)
                 </button>
-
-                <button onclick="logoutOwner()" class="px-3 py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                    <span>Keluar / Ganti Akses</span>
+                <button onclick="logoutOwner()" class="bg-slate-700 hover:bg-red-600 active:bg-red-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
                 </button>
             </div>
         </div>
-    </header>
 
-    <!-- Banner Login Inline (Otomatis tampil di mode Preview jika belum login) -->
-    <div id="preview-auth-overlay" class="fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5 border border-slate-200">
-            <div class="text-center">
-                <div class="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <i data-lucide="shield-check" class="w-8 h-8"></i>
-                </div>
-                <h2 class="text-xl font-extrabold text-slate-900">LOGIN OWNER PUSAT</h2>
-                <p class="text-xs text-slate-500 mt-1">Hak Akses 1/8 • Monitoring & Rekap 7 Cabang</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
+                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Total Pemasukan Kotor</div>
+                <div id="totalOmset" class="text-xl sm:text-2xl font-bold text-emerald-400">Rp0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Gabungan Tunai & QRIS</div>
             </div>
-            <div id="inline-login-err" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-xl">
-                Username atau PIN Owner salah!
+            <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
+                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Total Pengeluaran</div>
+                <div id="totalPengeluaran" class="text-xl sm:text-2xl font-bold text-red-400">Rp0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Seluruh Cabang</div>
             </div>
-            <form id="inline-owner-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Username Owner</label>
-                    <input type="text" id="inline-owner-user" value="owner" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">PIN Owner</label>
-                    <input type="password" id="inline-owner-pass" value="123456" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                </div>
-                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow transition">
-                    Masuk ke Dashboard Owner
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <main class="max-w-[1440px] mx-auto px-3 sm:px-6 mt-5 space-y-6">
-
-        <!-- Filter Tanggal -->
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-                <i data-lucide="calendar-days" class="w-5 h-5 text-blue-600"></i>
-                <span class="text-xs sm:text-sm font-bold text-slate-700">Filter Tanggal Laporan:</span>
-                <input type="date" id="filter-date" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-900">
-                <button onclick="clearDateFilter()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">Semua Tanggal</button>
+            <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
+                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Pendapatan Bersih (Netto)</div>
+                <div id="totalNetto" class="text-xl sm:text-2xl font-bold text-blue-400">Rp0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Omset Kotor - Pengeluaran</div>
             </div>
-            <div id="sync-status-banner" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Database Terhubung</span>
+            <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
+                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Cabang Aktif Melapor</div>
+                <div id="totalCabangAktif" class="text-xl sm:text-2xl font-bold text-amber-400">0 / 7</div>
+                <div id="lastSyncTime" class="text-[11px] text-slate-400 mt-1">Memuat status...</div>
             </div>
         </div>
 
-        <!-- KARTU KALKULASI TOTAL GABUNGAN SEMUA CABANG -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <p class="text-xs font-bold text-slate-500 uppercase">Total Pemasukan Kotor</p>
-                <p id="kpi-gross" class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-1">Rp0</p>
-                <p class="text-[11px] text-slate-400 mt-1">Gabungan Tunai + QRIS</p>
+        <div class="bg-slate-800 rounded-2xl border border-slate-700 shadow-xl overflow-hidden">
+            <div class="p-4 sm:p-6 border-b border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <h2 class="text-base sm:text-lg font-bold">REKAPAN LAPORAN 7 PEGAWAI / CABANG</h2>
+                <span class="text-xs text-slate-400">Klik "Cek Detail" untuk memeriksa rincian transaksi masing-masing pegawai</span>
             </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <p class="text-xs font-bold text-slate-500 uppercase">Total Tunai vs QRIS</p>
-                <p id="kpi-tunai" class="text-sm font-extrabold text-slate-800 mt-1">Tunai: Rp0</p>
-                <p id="kpi-qris" class="text-sm font-extrabold text-indigo-600">QRIS: Rp0</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <p class="text-xs font-bold text-slate-500 uppercase">Total Pengeluaran</p>
-                <p id="kpi-expense" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">Rp0</p>
-                <p class="text-[11px] text-slate-400 mt-1">Seluruh Cabang</p>
-            </div>
-            <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-4 rounded-2xl shadow-md text-white">
-                <p class="text-xs font-bold text-emerald-100 uppercase">Total Pendapatan Bersih</p>
-                <p id="kpi-net" class="text-xl sm:text-2xl font-extrabold mt-1">Rp0</p>
-                <p class="text-[11px] text-emerald-100 mt-1">Omset Kotor - Pengeluaran</p>
-            </div>
-            <div class="bg-slate-800 p-4 rounded-2xl shadow-md text-white">
-                <p class="text-xs font-bold text-slate-300 uppercase">Total Sisa Stok Gabungan</p>
-                <div class="mt-1 space-y-0.5 text-xs font-semibold">
-                    <div class="flex justify-between"><span>Kopi 22G:</span> <span id="kpi-stok-kopi" class="text-amber-300 font-bold">0</span></div>
-                    <div class="flex justify-between"><span>Dancow 1Kg:</span> <span id="kpi-stok-dancow" class="text-emerald-300 font-bold">0</span></div>
-                    <div class="flex justify-between"><span>Cup:</span> <span id="kpi-stok-cup" class="text-blue-300 font-bold">0</span></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- TABEL REKAPITULASI 7 PEGAWAI / CABANG -->
-        <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
-                <div>
-                    <h2 class="font-extrabold text-slate-900 text-base">REKAPAN LAPORAN 7 PEGAWAI / CABANG</h2>
-                    <p class="text-xs text-slate-500">Klik tombol "Lihat Detail" untuk memeriksa rincian transaksi & kartu stok masing-masing pegawai</p>
-                </div>
-            </div>
-
             <div class="overflow-x-auto">
-                <table class="w-full border-collapse text-xs sm:text-sm min-w-[900px]">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
-                        <tr class="bg-slate-900 text-white font-bold text-xs">
-                            <th class="py-3 px-3 text-center">AKSES</th>
-                            <th class="py-3 px-3 text-left">PEGAWAI & CABANG</th>
-                            <th class="py-3 px-3 text-center">TANGGAL</th>
-                            <th class="py-3 px-3 text-right">TARGET SEWA</th>
-                            <th class="py-3 px-3 text-right">TUNAI</th>
-                            <th class="py-3 px-3 text-right">QRIS</th>
-                            <th class="py-3 px-3 text-right">PENGELUARAN</th>
-                            <th class="py-3 px-3 text-right bg-emerald-800">PENDAPATAN BERSIH</th>
-                            <th class="py-3 px-3 text-center">SISA STOK (K/D/C)</th>
-                            <th class="py-3 px-3 text-center">AKSI</th>
+                        <tr class="bg-slate-900 text-slate-400 uppercase text-[11px]">
+                            <th class="p-3 sm:p-4">AKSES</th>
+                            <th class="p-3 sm:p-4">PEGAWAI & CABANG</th>
+                            <th class="p-3 sm:p-4">TANGGAL</th>
+                            <th class="p-3 sm:p-4">TARGET SEWA</th>
+                            <th class="p-3 sm:p-4 text-right">TUNAI</th>
+                            <th class="p-3 sm:p-4 text-right">QRIS</th>
+                            <th class="p-3 sm:p-4 text-right">PENGELUARAN</th>
+                            <th class="p-3 sm:p-4 text-right">PENDAPATAN BERSIH</th>
+                            <th class="p-3 sm:p-4 text-center">AKSI</th>
                         </tr>
                     </thead>
-                    <tbody id="owner-branch-tbody" class="divide-y divide-slate-200">
-                        <!-- Diisi otomatis via JS -->
+                    <tbody id="rekapTableBody" class="divide-y divide-slate-700">
+                        <tr><td colspan="9" class="p-6 text-center text-slate-400">Menghubungkan ke Google Spreadsheet...</td></tr>
                     </tbody>
-                    <tfoot class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-400">
-                        <tr>
-                            <td colspan="3" class="py-3 px-3 text-right uppercase">TOTAL KESELURUHAN (7 CABANG)</td>
-                            <td class="py-3 px-3 text-right" id="foot-target">Rp0</td>
-                            <td class="py-3 px-3 text-right" id="foot-tunai">Rp0</td>
-                            <td class="py-3 px-3 text-right" id="foot-qris">Rp0</td>
-                            <td class="py-3 px-3 text-right text-rose-700" id="foot-expense">Rp0</td>
-                            <td class="py-3 px-3 text-right text-emerald-700 text-base" id="foot-net">Rp0</td>
-                            <td class="py-3 px-3 text-center" id="foot-stok">0 / 0 / 0</td>
+                    <tfoot>
+                        <tr class="bg-slate-900/80 font-bold text-xs sm:text-sm">
+                            <td colspan="4" class="p-3 sm:p-4 text-right uppercase">TOTAL KESELURUHAN (7 CABANG):</td>
+                            <td class="p-3 sm:p-4 text-right text-blue-400" id="footTunai">Rp0</td>
+                            <td class="p-3 sm:p-4 text-right text-sky-400" id="footQris">Rp0</td>
+                            <td class="p-3 sm:p-4 text-right text-red-400" id="footPengeluaran">Rp0</td>
+                            <td class="p-3 sm:p-4 text-right text-emerald-400" id="footBersih">Rp0</td>
                             <td></td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
         </div>
+    </div>
 
-    </main>
-
-    <!-- Modal Detail Laporan Pegawai (Read-Only untuk Owner) -->
-    <div id="detail-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-                <div>
-                    <h3 id="modal-branch-title" class="font-bold text-base">Detail Laporan Pegawai</h3>
-                    <p id="modal-branch-sub" class="text-xs text-slate-300">Mode Pemeriksaan Owner (Hanya Baca)</p>
-                </div>
-                <button onclick="closeDetailModal()" class="p-2 bg-white/10 hover:bg-white/20 rounded-xl">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <div id="detailModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900">
+                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="info" class="w-5 h-5 text-amber-400"></i> Detail Laporan Cabang</h3>
+                <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <div id="modal-branch-content" class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
-                <!-- Konten detail -->
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm flex-1" id="detailModalContent"></div>
+            <div class="p-3 border-t border-slate-700 bg-slate-900 text-right">
+                <button onclick="closeDetailModal()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Tutup</button>
             </div>
         </div>
     </div>
 
     <script>
-        const SESSION_KEY = 'kopsun_active_session';
-        const DB_ALL_BRANCHES_KEY = 'kopsun_spreadsheet_database_v1';
-        const GSHEET_URL_KEY = 'https://script.google.com/macros/s/AKfycbwNO32MTPeQxQirXj_csL-6eXRJDBB0JBdQV0RSzQtzlF4OVk2rJTAPCDjxB_QhD38D/exec';
+        lucide.createIcons();
+        const GSHEET_URL = "https://script.google.com/macros/s/AKfycbwNO32MTPeQxQirXj_csL-6eXRJDBB0JBdQV0RSzQtzlF4OVk2rJTAPCDjxB_QhD38D/exec";
 
-        const STAFF_LIST = [
-            { accessId: 2, id: 'pegawai_1', nama: 'HILMI', gerai: 'ALFAMART', lokasi: 'CIBIRU HILIR', targetSewa: 711000 },
-            { accessId: 3, id: 'pegawai_2', nama: 'RIZKI', gerai: 'INDOMARET', lokasi: 'MARGAASIH', targetSewa: 650000 },
-            { accessId: 4, id: 'pegawai_3', nama: 'DANI', gerai: 'ALFAMART', lokasi: 'BUAH BATU', targetSewa: 800000 },
-            { accessId: 5, id: 'pegawai_4', nama: 'FAJAR', gerai: 'YOMART', lokasi: 'CICALENGKA', targetSewa: 600000 },
-            { accessId: 6, id: 'pegawai_5', nama: 'ANDI', gerai: 'ALFAMIDI', lokasi: 'RANCAEKEK', targetSewa: 750000 },
-            { accessId: 7, id: 'pegawai_6', nama: 'BUDI', gerai: 'INDOMARET', lokasi: 'UJUNGBERUNG', targetSewa: 700000 },
-            { accessId: 8, id: 'pegawai_7', nama: 'SITI', gerai: 'ALFAMART', lokasi: 'ANTAPANI', targetSewa: 850000 }
+        const staffList = [
+            {id: 1, name: 'HILMI', gerai: 'ALFA', lokasi: 'CIBIRU HILIR', target: 711000},
+            {id: 2, name: 'RIZKI', gerai: 'INDOMARET', lokasi: 'MARGAASIH', target: 650000},
+            {id: 3, name: 'DANI', gerai: 'ALFAMART', lokasi: 'BUAH BATU', target: 800000},
+            {id: 4, name: 'FAJAR', gerai: 'YOMART', lokasi: 'CICALENGKA', target: 600000},
+            {id: 5, name: 'ANDI', gerai: 'ALFAMIDI', lokasi: 'RANCAEKEK', target: 750000},
+            {id: 6, name: 'BUDI', gerai: 'INDOMARET', lokasi: 'UJUNGBERUNG', target: 700000},
+            {id: 7, name: 'SITI', gerai: 'ALFAMART', lokasi: 'ANTAPANI', target: 850000}
         ];
 
-        function formatRupiah(num) {
-            const val = Number(num) || 0;
-            return (val < 0 ? '-Rp' : 'Rp') + Math.abs(val).toLocaleString('id-ID');
-        }
-
-        function parseNumber(v) {
-            const n = Number(v);
-            return isNaN(n) ? 0 : n;
-        }
-
-        function safeNavigate(targetFile) {
-            try {
-                // Cek apakah berjalan di environment preview sandbox (about:srcdoc / blob)
-                if (window.location.protocol === 'about:' || window.location.protocol === 'blob:' || !window.location.pathname || window.location.pathname === 'srcdoc') {
-                    showInlineAuthOverlay();
-                    return;
-                }
-                window.location.assign(targetFile);
-            } catch (err) {
-                console.warn('Navigasi dialihkan ke mode inline preview:', err);
-                showInlineAuthOverlay();
-            }
-        }
-
-        function showInlineAuthOverlay() {
-            const overlay = document.getElementById('preview-auth-overlay');
-            if (overlay) {
-                overlay.classList.remove('hidden');
-                overlay.classList.add('flex');
-            }
-        }
-
-        function hideInlineAuthOverlay() {
-            const overlay = document.getElementById('preview-auth-overlay');
-            if (overlay) {
-                overlay.classList.add('hidden');
-                overlay.classList.remove('flex');
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const inlineForm = document.getElementById('inline-owner-form');
-            if (inlineForm) {
-                inlineForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    const u = document.getElementById('inline-owner-user').value.trim().toLowerCase();
-                    const p = document.getElementById('inline-owner-pass').value.trim();
-                    if (u === 'owner' && p === '123456') {
-                        localStorage.setItem(SESSION_KEY, JSON.stringify({
-                            role: 'OWNER',
-                            accessId: 1,
-                            name: 'OWNER PUSAT',
-                            loginAt: new Date().toISOString()
-                        }));
-                        document.getElementById('inline-login-err').classList.add('hidden');
-                        hideInlineAuthOverlay();
-                        renderOwnerDashboard();
-                    } else {
-                        document.getElementById('inline-login-err').classList.remove('hidden');
-                    }
-                });
-            }
-
-            // Proteksi Halaman Owner
-            const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-            if (!session || session.role !== 'OWNER') {
-                safeNavigate('login-owner.html');
-                if (typeof lucide !== 'undefined') lucide.createIcons();
-                return;
-            }
-
-            document.getElementById('filter-date').addEventListener('change', renderOwnerDashboard);
-            renderOwnerDashboard();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        });
+        let cloudDataCache = {};
 
         function logoutOwner() {
-            localStorage.removeItem(SESSION_KEY);
-            safeNavigate('login-owner.html');
+            localStorage.removeItem('kopsun_role');
+            window.location.href = 'login-owner.html';
         }
 
-        function clearDateFilter() {
-            document.getElementById('filter-date').value = '';
-            renderOwnerDashboard();
-        }
-
-        function getDatabaseRecords() {
+        async function fetchDataFromCloud() {
+            document.getElementById('lastSyncTime').innerText = 'Menyinkronkan...';
             try {
-                return JSON.parse(localStorage.getItem(DB_ALL_BRANCHES_KEY)) || {};
-            } catch {
-                return {};
-            }
-        }
-
-        async function syncFromSpreadsheet() {
-            const url = localStorage.getItem(GSHEET_URL_KEY);
-            if (!url) {
-                renderOwnerDashboard();
-                return;
-            }
-            try {
-                const res = await fetch(url);
-                const cloudData = await res.json();
-                if (cloudData && typeof cloudData === 'object') {
-                    const localDb = getDatabaseRecords();
-                    const merged = { ...localDb, ...cloudData };
-                    localStorage.setItem(DB_ALL_BRANCHES_KEY, JSON.stringify(merged));
+                const res = await fetch(GSHEET_URL);
+                const data = await res.json();
+                if (data && Object.keys(data).length > 0) {
+                    cloudDataCache = data;
+                    localStorage.setItem('kopsun_cloud_cache', JSON.stringify(data));
+                    renderRekap(data);
+                    document.getElementById('lastSyncTime').innerText = 'Sinkron: Berhasil dari Spreadsheet';
+                } else {
+                    loadLocalCache();
                 }
-            } catch (e) {
-                console.warn('Menggunakan cache lokal Spreadsheet:', e);
+            } catch (err) {
+                console.warn("Gagal ambil dari Cloud, memuat cache lokal...", err);
+                loadLocalCache();
             }
-            renderOwnerDashboard();
         }
 
-        function renderOwnerDashboard() {
-            const db = getDatabaseRecords();
-            const filterDate = document.getElementById('filter-date').value;
-            const tbody = document.getElementById('owner-branch-tbody');
-            tbody.innerHTML = '';
+        function loadLocalCache() {
+            const cached = localStorage.getItem('kopsun_cloud_cache');
+            if (cached) {
+                cloudDataCache = JSON.parse(cached);
+                renderRekap(cloudDataCache);
+                document.getElementById('lastSyncTime').innerText = 'Mode Offline (Cache Terakhir)';
+            } else {
+                let localObj = {};
+                staffList.forEach(st => {
+                    let s = localStorage.getItem('kopsun_report_staff_' + st.id);
+                    if (s) localObj[st.id] = JSON.parse(s);
+                });
+                cloudDataCache = localObj;
+                renderRekap(localObj);
+                document.getElementById('lastSyncTime').innerText = 'Mode Lokal Browser';
+            }
+        }
 
-            let sumTarget = 0, sumTunai = 0, sumQris = 0, sumExpense = 0, sumNet = 0;
-            let sumKopi = 0, sumDancow = 0, sumCup = 0;
+        function renderRekap(dataObj) {
+            let tbody = '';
+            let sumOmset = 0;
+            let sumTunai = 0;
+            let sumQris = 0;
+            let sumPengeluaran = 0;
+            let sumBersih = 0;
+            let activeCount = 0;
 
-            STAFF_LIST.forEach(staff => {
-                const record = db[staff.id];
-                const matchesDate = !filterDate || (record && record.tanggal === filterDate);
+            staffList.forEach((st, idx) => {
+                const d = dataObj[st.id] || dataObj[String(st.id)] || null;
+                let tunai = 0, qris = 0, totalPemasukan = 0, pengeluaran = 0, bersih = 0, tgl = '-';
 
-                let tunai = 0, qris = 0, expense = 0, target = staff.targetSewa;
-                let stokKopi = 0, stokDancow = 0, stokCup = 0;
-                let tgl = '-';
-                let hasData = false;
-
-                if (record && matchesDate) {
-                    hasData = true;
-                    tgl = record.tanggal || '-';
-                    target = parseNumber(record.targetSewa) || staff.targetSewa;
-                    (record.incomeRows || []).forEach(r => {
-                        tunai += parseNumber(r.tunai);
-                        qris += parseNumber(r.qris);
-                    });
-                    (record.expenseRows || []).forEach(r => {
-                        expense += parseNumber(r.jumlah);
-                    });
-                    if (record.stockKopi?.length) stokKopi = parseNumber(record.stockKopi[record.stockKopi.length - 1].sisa);
-                    if (record.stockDancow?.length) stokDancow = parseNumber(record.stockDancow[record.stockDancow.length - 1].sisa);
-                    if (record.stockCup?.length) stokCup = parseNumber(record.stockCup[record.stockCup.length - 1].sisa);
+                if (d) {
+                    activeCount++;
+                    tunai = Number(d.totalTunai || 0);
+                    qris = Number(d.totalQris || 0);
+                    totalPemasukan = tunai + qris;
+                    pengeluaran = Number(d.totalPengeluaranVal || 0);
+                    bersih = totalPemasukan - pengeluaran;
+                    tgl = d.tanggal || '-';
                 }
 
-                const net = (tunai + qris) - expense;
-
-                sumTarget += target;
                 sumTunai += tunai;
                 sumQris += qris;
-                sumExpense += expense;
-                sumNet += net;
-                sumKopi += stokKopi;
-                sumDancow += stokDancow;
-                sumCup += stokCup;
+                sumOmset += totalPemasukan;
+                sumPengeluaran += pengeluaran;
+                sumBersih += bersih;
 
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-blue-50/50 transition';
-                tr.innerHTML = `
-                    <td class="py-3 px-3 text-center">
-                        <span class="px-2 py-1 bg-slate-100 text-slate-700 font-bold text-xs rounded-lg">${staff.accessId}/8</span>
-                    </td>
-                    <td class="py-3 px-3">
-                        <div class="font-extrabold text-slate-900">${staff.nama}</div>
-                        <div class="text-[11px] text-slate-500 font-semibold">${staff.gerai} - ${staff.lokasi}</div>
-                    </td>
-                    <td class="py-3 px-3 text-center font-semibold text-slate-700">${tgl}</td>
-                    <td class="py-3 px-3 text-right font-medium text-slate-600">${formatRupiah(target)}</td>
-                    <td class="py-3 px-3 text-right font-semibold text-slate-800">${formatRupiah(tunai)}</td>
-                    <td class="py-3 px-3 text-right font-semibold text-indigo-700">${formatRupiah(qris)}</td>
-                    <td class="py-3 px-3 text-right font-semibold text-rose-600">${formatRupiah(expense)}</td>
-                    <td class="py-3 px-3 text-right font-extrabold text-emerald-700 bg-emerald-50/40">${formatRupiah(net)}</td>
-                    <td class="py-3 px-3 text-center font-mono text-xs font-bold text-slate-700">
-                        ${stokKopi} / ${stokDancow} / ${stokCup}
-                    </td>
-                    <td class="py-3 px-3 text-center">
-                        ${hasData 
-                            ? `<button onclick="openBranchDetail('${staff.id}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition">Cek Detail</button>`
-                            : `<span class="text-[11px] text-slate-400 italic">Belum input</span>`
-                        }
-                    </td>
+                tbody += `
+                    <tr class="hover:bg-slate-700/40 transition">
+                        <td class="p-3 sm:p-4 font-bold text-amber-400">${idx + 1}/8</td>
+                        <td class="p-3 sm:p-4">
+                            <div class="font-bold text-slate-100">${st.name}</div>
+                            <div class="text-[11px] text-slate-400">${st.gerai} - ${st.lokasi}</div>
+                        </td>
+                        <td class="p-3 sm:p-4 text-slate-300">${tgl}</td>
+                        <td class="p-3 sm:p-4">Rp${st.target.toLocaleString('id-ID')}</td>
+                        <td class="p-3 sm:p-4 text-right text-blue-400">Rp${tunai.toLocaleString('id-ID')}</td>
+                        <td class="p-3 sm:p-4 text-right text-sky-400">Rp${qris.toLocaleString('id-ID')}</td>
+                        <td class="p-3 sm:p-4 text-right text-red-400">Rp${pengeluaran.toLocaleString('id-ID')}</td>
+                        <td class="p-3 sm:p-4 text-right font-bold text-emerald-400">Rp${bersih.toLocaleString('id-ID')}</td>
+                        <td class="p-3 sm:p-4 text-center">
+                            ${d ? `<button onclick="openDetail(${st.id})" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow cursor-pointer">Cek Detail</button>` : `<span class="text-slate-500 italic text-xs">Belum input</span>`}
+                        </td>
+                    </tr>
                 `;
-                tbody.appendChild(tr);
             });
 
-            // Update KPI Cards & Footer
-            document.getElementById('kpi-gross').textContent = formatRupiah(sumTunai + sumQris);
-            document.getElementById('kpi-tunai').textContent = `Tunai: ${formatRupiah(sumTunai)}`;
-            document.getElementById('kpi-qris').textContent = `QRIS: ${formatRupiah(sumQris)}`;
-            document.getElementById('kpi-expense').textContent = formatRupiah(sumExpense);
-            document.getElementById('kpi-net').textContent = formatRupiah(sumNet);
-            document.getElementById('kpi-stok-kopi').textContent = sumKopi;
-            document.getElementById('kpi-stok-dancow').textContent = sumDancow;
-            document.getElementById('kpi-stok-cup').textContent = sumCup;
+            document.getElementById('rekapTableBody').innerHTML = tbody;
+            document.getElementById('totalOmset').innerText = 'Rp' + sumOmset.toLocaleString('id-ID');
+            document.getElementById('totalPengeluaran').innerText = 'Rp' + sumPengeluaran.toLocaleString('id-ID');
+            document.getElementById('totalNetto').innerText = 'Rp' + sumBersih.toLocaleString('id-ID');
+            document.getElementById('totalCabangAktif').innerText = activeCount + ' / 7';
 
-            document.getElementById('foot-target').textContent = formatRupiah(sumTarget);
-            document.getElementById('foot-tunai').textContent = formatRupiah(sumTunai);
-            document.getElementById('foot-qris').textContent = formatRupiah(sumQris);
-            document.getElementById('foot-expense').textContent = formatRupiah(sumExpense);
-            document.getElementById('foot-net').textContent = formatRupiah(sumNet);
-            document.getElementById('foot-stok').textContent = `${sumKopi} / ${sumDancow} / ${sumCup}`;
+            document.getElementById('footTunai').innerText = 'Rp' + sumTunai.toLocaleString('id-ID');
+            document.getElementById('footQris').innerText = 'Rp' + sumQris.toLocaleString('id-ID');
+            document.getElementById('footPengeluaran').innerText = 'Rp' + sumPengeluaran.toLocaleString('id-ID');
+            document.getElementById('footBersih').innerText = 'Rp' + sumBersih.toLocaleString('id-ID');
+            lucide.createIcons();
         }
 
-        function openBranchDetail(staffId) {
-            const db = getDatabaseRecords();
-            const rec = db[staffId];
-            if (!rec) return;
+        function openDetail(staffId) {
+            const d = cloudDataCache[staffId] || cloudDataCache[String(staffId)];
+            const st = staffList.find(x => x.id === staffId);
+            if (!d) return;
 
-            document.getElementById('modal-branch-title').textContent = `Laporan ${rec.namaPegawai} — ${rec.gerai} ${rec.lokasi}`;
-            document.getElementById('modal-branch-sub').textContent = `Tanggal: ${rec.tanggal || '-'} | Dancow Gram: ${rec.dancowGram || 0}gr | SKM Gram: ${rec.skmGram || 0}gr`;
-
-            const activeIncome = (rec.incomeRows || []).filter(r => r.varian || r.tunai || r.qris);
-            const activeExpense = (rec.expenseRows || []).filter(r => r.keterangan || r.jumlah);
-
-            const html = `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="border border-slate-300 rounded-xl overflow-hidden">
-                        <div class="bg-blue-100 px-3 py-2 font-bold text-blue-950">Rincian Pemasukan</div>
-                        <table class="w-full text-xs">
-                            <thead class="bg-slate-50 border-b">
-                                <tr><th class="p-2 text-left">Varian</th><th class="p-2 text-right">Tunai</th><th class="p-2 text-right">QRIS</th></tr>
-                            </thead>
-                            <tbody class="divide-y">
-                                ${activeIncome.length ? activeIncome.map(r => `<tr><td class="p-2 font-semibold">${r.varian || '-'}</td><td class="p-2 text-right">${formatRupiah(r.tunai)}</td><td class="p-2 text-right">${formatRupiah(r.qris)}</td></tr>`).join('') : '<tr><td colspan="3" class="p-3 text-center text-slate-400">Tidak ada data</td></tr>'}
-                            </tbody>
-                        </table>
+            let html = `
+                <div class="space-y-3">
+                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-1">
+                        <div class="font-bold text-amber-400">${st.name} (${st.gerai} - ${st.lokasi})</div>
+                        <div class="text-slate-300">Tanggal Laporan: ${d.tanggal}</div>
+                        <div class="text-slate-300">Target Sewa: Rp${Number(st.target).toLocaleString('id-ID')}</div>
                     </div>
-                    <div class="border border-slate-300 rounded-xl overflow-hidden">
-                        <div class="bg-rose-100 px-3 py-2 font-bold text-rose-950">Rincian Pengeluaran</div>
-                        <table class="w-full text-xs">
-                            <thead class="bg-slate-50 border-b">
-                                <tr><th class="p-2 text-left">Keterangan</th><th class="p-2 text-right">Jumlah</th></tr>
-                            </thead>
-                            <tbody class="divide-y">
-                                ${activeExpense.length ? activeExpense.map(r => `<tr><td class="p-2 font-semibold">${r.keterangan || '-'}</td><td class="p-2 text-right text-rose-600 font-bold">${formatRupiah(r.jumlah)}</td></tr>`).join('') : '<tr><td colspan="2" class="p-3 text-center text-slate-400">Tidak ada pengeluaran</td></tr>'}
-                            </tbody>
-                        </table>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
+                            <div class="text-slate-400 text-[10px]">TOTAL TUNAI</div>
+                            <div class="font-bold text-blue-400 text-sm">Rp${Number(d.totalTunai || 0).toLocaleString('id-ID')}</div>
+                        </div>
+                        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
+                            <div class="text-slate-400 text-[10px]">TOTAL QRIS</div>
+                            <div class="font-bold text-sky-400 text-sm">Rp${Number(d.totalQris || 0).toLocaleString('id-ID')}</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-1">
+                        <div class="font-bold text-slate-200">Bahan Tambahan:</div>
+                        <div class="text-slate-300">Dancow Gram: <b>${d.dancowGram || 0} gr</b></div>
+                        <div class="text-slate-300">SKM Gram: <b>${d.skmGram || 0} gr</b></div>
                     </div>
                 </div>
             `;
-
-            document.getElementById('modal-branch-content').innerHTML = html;
-            const modal = document.getElementById('detail-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            document.getElementById('detailModalContent').innerHTML = html;
+            document.getElementById('detailModal').classList.remove('hidden');
         }
 
         function closeDetailModal() {
-            const modal = document.getElementById('detail-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            document.getElementById('detailModal').classList.add('hidden');
         }
 
-        function exportAllBranchesToExcel() {
-            if (typeof XLSX === 'undefined') return;
-            const db = getDatabaseRecords();
-            const wb = XLSX.utils.book_new();
-
-            // Sheet 1: Rekapitulasi Gabungan Owner
-            const rekapRows = [
-                ["REKAPITULASI OMSET & STOK SELURUH CABANG KOPSUN"],
-                ["Hak Akses", "Nama Pegawai", "Gerai", "Lokasi", "Tanggal", "Target Sewa", "Total Tunai", "Total QRIS", "Total Pemasukan", "Total Pengeluaran", "Pendapatan Bersih", "Sisa Kopi 22G", "Sisa Dancow 1Kg", "Sisa Cup"]
+        function downloadMasterExcel() {
+            let wb = XLSX.utils.book_new();
+            let dataArr = [
+                ["REKAPITULASI MASTER SELURUH CABANG KOPSUN"],
+                ["No", "Pegawai", "Gerai", "Lokasi", "Tanggal", "Tunai", "QRIS", "Total Pendapatan", "Pengeluaran", "Pendapatan Bersih"]
             ];
 
-            STAFF_LIST.forEach(staff => {
-                const rec = db[staff.id] || {};
-                let tunai = 0, qris = 0, exp = 0;
-                (rec.incomeRows || []).forEach(r => { tunai += parseNumber(r.tunai); qris += parseNumber(r.qris); });
-                (rec.expenseRows || []).forEach(r => { exp += parseNumber(r.jumlah); });
-                const sKopi = rec.stockKopi?.length ? parseNumber(rec.stockKopi[rec.stockKopi.length - 1].sisa) : 0;
-                const sDancow = rec.stockDancow?.length ? parseNumber(rec.stockDancow[rec.stockDancow.length - 1].sisa) : 0;
-                const sCup = rec.stockCup?.length ? parseNumber(rec.stockCup[rec.stockCup.length - 1].sisa) : 0;
-
-                rekapRows.push([
-                    `${staff.accessId}/8`,
-                    staff.nama,
-                    staff.gerai,
-                    staff.lokasi,
-                    rec.tanggal || '-',
-                    parseNumber(rec.targetSewa) || staff.targetSewa,
-                    tunai,
-                    qris,
-                    tunai + qris,
-                    exp,
-                    (tunai + qris) - exp,
-                    sKopi,
-                    sDancow,
-                    sCup
-                ]);
+            staffList.forEach((st, idx) => {
+                const d = cloudDataCache[st.id] || cloudDataCache[String(st.id)] || null;
+                if (d) {
+                    let tunai = Number(d.totalTunai || 0);
+                    let qris = Number(d.totalQris || 0);
+                    let tot = tunai + qris;
+                    let peng = Number(d.totalPengeluaranVal || 0);
+                    let bersih = tot - peng;
+                    dataArr.push([idx + 1, st.name, st.gerai, st.lokasi, d.tanggal, tunai, qris, tot, peng, bersih]);
+                } else {
+                    dataArr.push([idx + 1, st.name, st.gerai, st.lokasi, "-", 0, 0, 0, 0, 0]);
+                }
             });
 
-            const wsRekap = XLSX.utils.aoa_to_sheet(rekapRows);
-            XLSX.utils.book_append_sheet(wb, wsRekap, 'Rekap Semua Cabang');
-
-            // Sheet per masing-masing pegawai
-            STAFF_LIST.forEach(staff => {
-                const rec = db[staff.id];
-                if (!rec) return;
-                const rows = [
-                    [`LAPORAN CABANG: ${staff.gerai} ${staff.lokasi} (${staff.nama})`],
-                    ["Tanggal", rec.tanggal || '-'],
-                    [],
-                    ["NO", "VARIAN", "TUNAI", "QRIS", "TOTAL"]
-                ];
-                (rec.incomeRows || []).forEach((r, i) => {
-                    if (r.varian || r.tunai || r.qris) {
-                        rows.push([i + 1, r.varian, parseNumber(r.tunai), parseNumber(r.qris), parseNumber(r.tunai) + parseNumber(r.qris)]);
-                    }
-                });
-                const wsBranch = XLSX.utils.aoa_to_sheet(rows);
-                XLSX.utils.book_append_sheet(wb, wsBranch, `${staff.nama}_${staff.lokasi}`.substring(0, 30));
-            });
-
-            XLSX.writeFile(wb, `Master_Database_Kopsun_${new Date().toISOString().split('T')[0]}.xlsx`);
+            let ws = XLSX.utils.aoa_to_sheet(dataArr);
+            XLSX.utils.book_append_sheet(wb, ws, "Rekap Master");
+            XLSX.writeFile(wb, `Rekap_Master_Kopsun_${new Date().toISOString().slice(0,10)}.xlsx`);
         }
+
+        window.onload = fetchDataFromCloud;
     </script>
 </body>
 </html>
