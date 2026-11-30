@@ -9,7 +9,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen p-3 sm:p-6 font-sans">
-    <div class="max-w-7xl mx-auto space-y-6">
+    <div class="max-w-[1440px] mx-auto space-y-6">
         
         <div class="bg-slate-800 p-4 sm:p-6 rounded-2xl border border-slate-700 shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
@@ -17,10 +17,10 @@
                     <i data-lucide="shield-check" class="w-4 h-4"></i> Panel Hak Akses Owner Utama
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold">Rekapitulasi Semua Cabang Kopsun</h1>
-                <p class="text-slate-400 text-xs sm:text-sm">Pemantauan real-time seluruh omset, pengeluaran, dan kalkulasi gabungan 7 pegawai.</p>
+                <p class="text-slate-400 text-xs sm:text-sm">Pemantauan real-time omset, pengeluaran, target sewa, dan stok graman seluruh cabang.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="fetchDataFromCloud()" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                <button onclick="fetchDataFromCloud(true)" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sinkronisasi Data
                 </button>
                 <button onclick="downloadMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
@@ -32,29 +32,55 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Ringkasan Kartu Utama -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
                 <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Total Pemasukan Kotor</div>
                 <div id="totalOmset" class="text-xl sm:text-2xl font-bold text-emerald-400">Rp0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Gabungan Tunai & QRIS</div>
             </div>
             <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
                 <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Total Pengeluaran</div>
                 <div id="totalPengeluaran" class="text-xl sm:text-2xl font-bold text-red-400">Rp0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Seluruh Cabang</div>
             </div>
             <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
                 <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Pendapatan Bersih (Netto)</div>
                 <div id="totalNetto" class="text-xl sm:text-2xl font-bold text-blue-400">Rp0</div>
+                <div class="text-[11px] text-slate-400 mt-1">Omset Kotor - Pengeluaran</div>
             </div>
             <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
-                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Cabang Aktif Melapor</div>
-                <div id="totalCabangAktif" class="text-xl sm:text-2xl font-bold text-amber-400">0 / 7</div>
-                <div id="lastSyncTime" class="text-[11px] text-slate-400 mt-1">Memuat status...</div>
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-slate-400 text-xs font-semibold uppercase">Target Sewa Semua Cabang</span>
+                    <span id="persenTargetGlobal" class="text-xs font-bold text-amber-400">0%</span>
+                </div>
+                <div id="totalTargetSewa" class="text-xl sm:text-2xl font-bold text-amber-400">Rp0</div>
+                <div class="w-full bg-slate-900 rounded-full h-1.5 mt-2 overflow-hidden">
+                    <div id="barTargetGlobal" class="bg-amber-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div id="sisaTargetGlobal" class="text-[11px] text-slate-400 mt-1">Sisa Target: Rp0</div>
+            </div>
+            <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
+                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Cabang Aktif & Graman</div>
+                <div class="flex items-baseline justify-between">
+                    <div id="totalCabangAktif" class="text-xl sm:text-2xl font-bold text-amber-400">0 / 7</div>
+                    <div class="text-right text-[11px] text-slate-300">
+                        <div>Dancow: <span id="totalDancowGlobal" class="font-bold text-amber-300">0 gr</span></div>
+                        <div>SKM: <span id="totalSkmGlobal" class="font-bold text-sky-300">0 gr</span></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 mt-1.5">
+                    <span id="dotRealtime" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="lastSyncTime">Sinkron Real-Time (5 dtk)</span>
+                </div>
             </div>
         </div>
 
+        <!-- Tabel Rekapan Utama -->
         <div class="bg-slate-800 rounded-2xl border border-slate-700 shadow-xl overflow-hidden">
-            <div class="p-4 sm:p-6 border-b border-slate-700 flex justify-between items-center">
+            <div class="p-4 sm:p-6 border-b border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                 <h2 class="text-base sm:text-lg font-bold">REKAPAN LAPORAN 7 PEGAWAI / CABANG</h2>
+                <span class="text-xs text-slate-400">Klik "Cek Detail" untuk rincian graman, ambil/sisa gram, dan kartu stok produk</span>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -63,26 +89,28 @@
                             <th class="p-3 sm:p-4">AKSES</th>
                             <th class="p-3 sm:p-4">PEGAWAI & CABANG</th>
                             <th class="p-3 sm:p-4">TANGGAL</th>
-                            <th class="p-3 sm:p-4">TARGET SEWA</th>
+                            <th class="p-3 sm:p-4">TARGET SEWA & PROGRESS</th>
                             <th class="p-3 sm:p-4 text-right">TUNAI</th>
                             <th class="p-3 sm:p-4 text-right">QRIS</th>
                             <th class="p-3 sm:p-4 text-right">PENGELUARAN</th>
                             <th class="p-3 sm:p-4 text-right">PENDAPATAN BERSIH</th>
+                            <th class="p-3 sm:p-4 text-center">GRAMAN (DANCOW / SKM)</th>
                             <th class="p-3 sm:p-4 text-center">AKSI</th>
                         </tr>
                     </thead>
                     <tbody id="rekapTableBody" class="divide-y divide-slate-700">
-                        <tr><td colspan="9" class="p-6 text-center text-slate-400">Menghubungkan ke Google Spreadsheet...</td></tr>
+                        <tr><td colspan="10" class="p-6 text-center text-slate-400">Menghubungkan ke Google Spreadsheet...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
+    <!-- Modal Detail Cabang -->
     <div id="detailModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900">
-                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="info" class="w-5 h-5 text-amber-400"></i> Detail Laporan Cabang</h3>
+                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="info" class="w-5 h-5 text-amber-400"></i> Detail Laporan, Graman & Kartu Stok Cabang</h3>
                 <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm flex-1" id="detailModalContent"></div>
@@ -107,35 +135,62 @@
         ];
 
         let cloudDataCache = {};
+        let isFetching = false;
 
         function logoutOwner() {
             localStorage.removeItem('kopsun_role');
             window.location.href = 'login-owner.html';
         }
 
-        async function fetchDataFromCloud() {
-            document.getElementById('lastSyncTime').innerText = 'Menyinkronkan...';
+        async function fetchDataFromCloud(manual = false) {
+            if (isFetching) return;
+            isFetching = true;
+            if (manual) {
+                document.getElementById('lastSyncTime').innerText = 'Menyinkronkan...';
+            }
             try {
-                const res = await fetch(GSHEET_URL);
+                // Tambah parameter timestamp agar browser tidak memakai cache lama
+                const res = await fetch(`${GSHEET_URL}?t=${Date.now()}`);
                 const data = await res.json();
                 if (data) {
                     cloudDataCache = data;
                     renderRekap(data);
-                    document.getElementById('lastSyncTime').innerText = 'Sinkron: Berhasil dari Spreadsheet';
+                    const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    document.getElementById('lastSyncTime').innerText = `Live • Update ${now}`;
+                    document.getElementById('dotRealtime').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
                 }
             } catch (err) {
                 console.warn("Gagal ambil dari Cloud", err);
-                document.getElementById('lastSyncTime').innerText = 'Gagal terhubung';
+                document.getElementById('lastSyncTime').innerText = 'Gagal terhubung (coba lagi)';
+                document.getElementById('dotRealtime').className = 'w-2 h-2 rounded-full bg-red-500';
+            } finally {
+                isFetching = false;
             }
         }
 
         function renderRekap(dataObj) {
             let tbody = '';
             let sumOmset = 0, sumPengeluaran = 0, sumBersih = 0, activeCount = 0;
+            let sumTargetAll = 0;
+            let sumDancowAll = 0, sumSkmAll = 0;
 
             staffList.forEach((st, idx) => {
                 const d = dataObj[st.id] || dataObj[String(st.id)] || null;
-                let hasData = d && ((Number(d.totalPendapatanKotor) || 0) > 0 || (Number(d.totalPengeluaranVal) || 0) > 0);
+                const targetCabang = Number((d && d.targetSewa) ? d.targetSewa : st.target) || 0;
+                sumTargetAll += targetCabang;
+
+                const dancowGr = Number(d?.dancowGram || 0);
+                const skmGr = Number(d?.skmGram || 0);
+                const ambilDancow = Number(d?.ambilDancow || 0);
+                const sisaDancow = Number(d?.sisaDancow ?? dancowGr);
+                const ambilSkm = Number(d?.ambilSkm || 0);
+                const sisaSkm = Number(d?.sisaSkm ?? skmGr);
+
+                let hasData = d && (
+                    (Number(d.totalPendapatanKotor) || 0) > 0 ||
+                    (Number(d.totalPengeluaranVal) || 0) > 0 ||
+                    dancowGr > 0 || skmGr > 0 || ambilDancow > 0 || ambilSkm > 0
+                );
 
                 let tunai = 0, qris = 0, totalPemasukan = 0, pengeluaran = 0, bersih = 0, tgl = '-';
 
@@ -152,6 +207,11 @@
                 sumOmset += totalPemasukan;
                 sumPengeluaran += pengeluaran;
                 sumBersih += bersih;
+                sumDancowAll += sisaDancow;
+                sumSkmAll += sisaSkm;
+
+                const pct = targetCabang > 0 ? Math.min(100, Math.round((totalPemasukan / targetCabang) * 100)) : 0;
+                const sisaTargetCabang = Math.max(0, targetCabang - totalPemasukan);
 
                 tbody += `
                     <tr class="hover:bg-slate-700/40 transition">
@@ -161,11 +221,26 @@
                             <div class="text-[11px] text-slate-400">${st.gerai} - ${st.lokasi}</div>
                         </td>
                         <td class="p-3 sm:p-4 text-slate-300">${tgl}</td>
-                        <td class="p-3 sm:p-4">Rp${st.target.toLocaleString('id-ID')}</td>
+                        <td class="p-3 sm:p-4 min-w-[160px]">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-200">Rp${targetCabang.toLocaleString('id-ID')}</span>
+                                <span class="${pct >= 100 ? 'text-emerald-400' : 'text-amber-400'}">${pct}%</span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-1.5 mt-1 overflow-hidden">
+                                <div class="${pct >= 100 ? 'bg-emerald-400' : 'bg-amber-400'} h-1.5 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Sisa: Rp${sisaTargetCabang.toLocaleString('id-ID')}</div>
+                        </td>
                         <td class="p-3 sm:p-4 text-right text-blue-400">Rp${tunai.toLocaleString('id-ID')}</td>
                         <td class="p-3 sm:p-4 text-right text-sky-400">Rp${qris.toLocaleString('id-ID')}</td>
                         <td class="p-3 sm:p-4 text-right text-red-400">Rp${pengeluaran.toLocaleString('id-ID')}</td>
                         <td class="p-3 sm:p-4 text-right font-bold text-emerald-400">Rp${bersih.toLocaleString('id-ID')}</td>
+                        <td class="p-3 sm:p-4 text-center">
+                            <div class="inline-flex flex-col gap-0.5 text-[11px] bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700">
+                                <span class="text-amber-300">Dancow: <b>${sisaDancow.toLocaleString('id-ID')} gr</b></span>
+                                <span class="text-sky-300">SKM: <b>${sisaSkm.toLocaleString('id-ID')} gr</b></span>
+                            </div>
+                        </td>
                         <td class="p-3 sm:p-4 text-center">
                             ${hasData ? `<button onclick="openDetail(${st.id})" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow cursor-pointer">Cek Detail</button>` : `<span class="text-slate-500 italic text-xs">Belum input</span>`}
                         </td>
@@ -173,11 +248,20 @@
                 `;
             });
 
+            const globalPct = sumTargetAll > 0 ? Math.min(100, Math.round((sumOmset / sumTargetAll) * 100)) : 0;
+            const globalSisaTarget = Math.max(0, sumTargetAll - sumOmset);
+
             document.getElementById('rekapTableBody').innerHTML = tbody;
             document.getElementById('totalOmset').innerText = 'Rp' + sumOmset.toLocaleString('id-ID');
             document.getElementById('totalPengeluaran').innerText = 'Rp' + sumPengeluaran.toLocaleString('id-ID');
             document.getElementById('totalNetto').innerText = 'Rp' + sumBersih.toLocaleString('id-ID');
+            document.getElementById('totalTargetSewa').innerText = 'Rp' + sumTargetAll.toLocaleString('id-ID');
+            document.getElementById('persenTargetGlobal').innerText = globalPct + '%';
+            document.getElementById('barTargetGlobal').style.width = globalPct + '%';
+            document.getElementById('sisaTargetGlobal').innerText = 'Sisa Target: Rp' + globalSisaTarget.toLocaleString('id-ID');
             document.getElementById('totalCabangAktif').innerText = activeCount + ' / 7';
+            document.getElementById('totalDancowGlobal').innerText = sumDancowAll.toLocaleString('id-ID') + ' gr';
+            document.getElementById('totalSkmGlobal').innerText = sumSkmAll.toLocaleString('id-ID') + ' gr';
             lucide.createIcons();
         }
 
@@ -186,12 +270,73 @@
             const st = staffList.find(x => x.id === staffId);
             if (!d) return;
 
-            let html = `
-                <div class="space-y-3">
-                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-1">
-                        <div class="font-bold text-amber-400">${st.name} (${st.gerai} - ${st.lokasi})</div>
-                        <div class="text-slate-300">Tanggal: ${d.tanggal}</div>
+            const targetCabang = Number(d.targetSewa || st.target || 0);
+            const omsetKotor = Number(d.totalPendapatanKotor || 0);
+            const sisaTarget = Math.max(0, targetCabang - omsetKotor);
+            const pct = targetCabang > 0 ? Math.min(100, Math.round((omsetKotor / targetCabang) * 100)) : 0;
+
+            const stokRows = (d.kartuStokRows || []).filter(r =>
+                (r.tgl && r.tgl.trim() !== '') ||
+                Number(r.kopiMasuk || 0) > 0 || Number(r.kopiKeluar || 0) > 0 ||
+                Number(r.dancowMasuk || 0) > 0 || Number(r.dancowKeluar || 0) > 0 ||
+                Number(r.cupMasuk || 0) > 0 || Number(r.cupKeluar || 0) > 0
+            );
+
+            let stokHTML = '';
+            if (stokRows.length > 0) {
+                stokHTML = `
+                    <div class="border border-slate-700 rounded-xl overflow-x-auto">
+                        <table class="w-full text-[11px] text-center border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900 text-slate-300">
+                                    <th rowspan="2" class="p-1.5 border border-slate-700">TGL</th>
+                                    <th colspan="3" class="p-1.5 border border-slate-700 text-amber-400">KOPI 22 GRAM</th>
+                                    <th colspan="3" class="p-1.5 border border-slate-700 text-emerald-400">DANCOW 1 KG</th>
+                                    <th colspan="3" class="p-1.5 border border-slate-700 text-sky-400">CUP</th>
+                                </tr>
+                                <tr class="bg-slate-900/80 text-slate-400 text-[10px]">
+                                    <th class="p-1 border border-slate-700">MSK</th><th class="p-1 border border-slate-700">KLR</th><th class="p-1 border border-slate-700">SISA</th>
+                                    <th class="p-1 border border-slate-700">MSK</th><th class="p-1 border border-slate-700">KLR</th><th class="p-1 border border-slate-700">SISA</th>
+                                    <th class="p-1 border border-slate-700">MSK</th><th class="p-1 border border-slate-700">KLR</th><th class="p-1 border border-slate-700">SISA</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${stokRows.map(r => `
+                                    <tr class="bg-slate-800">
+                                        <td class="p-1 border border-slate-700 text-slate-300">${r.tgl || '-'}</td>
+                                        <td class="p-1 border border-slate-700">${r.kopiMasuk || 0}</td>
+                                        <td class="p-1 border border-slate-700">${r.kopiKeluar || 0}</td>
+                                        <td class="p-1 border border-slate-700 font-bold text-amber-400">${r.kopiSisa || 0}</td>
+                                        <td class="p-1 border border-slate-700">${r.dancowMasuk || 0}</td>
+                                        <td class="p-1 border border-slate-700">${r.dancowKeluar || 0}</td>
+                                        <td class="p-1 border border-slate-700 font-bold text-emerald-400">${r.dancowSisa || 0}</td>
+                                        <td class="p-1 border border-slate-700">${r.cupMasuk || 0}</td>
+                                        <td class="p-1 border border-slate-700">${r.cupKeluar || 0}</td>
+                                        <td class="p-1 border border-slate-700 font-bold text-sky-400">${r.cupSisa || 0}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
                     </div>
+                `;
+            } else {
+                stokHTML = `<div class="text-center text-slate-500 italic py-2">Belum ada input kartu stok produk.</div>`;
+            }
+
+            let html = `
+                <div class="space-y-4">
+                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex justify-between items-center">
+                        <div>
+                            <div class="font-bold text-amber-400">${st.name} (${st.gerai} - ${st.lokasi})</div>
+                            <div class="text-slate-300 text-xs">Tanggal: ${d.tanggal}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-400 uppercase">Target Sewa (${pct}%)</div>
+                            <div class="font-bold text-amber-400">Rp${targetCabang.toLocaleString('id-ID')}</div>
+                            <div class="text-[10px] text-slate-400">Sisa: Rp${sisaTarget.toLocaleString('id-ID')}</div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-2 text-center">
                         <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
                             <div class="text-slate-400 text-[10px]">TOTAL TUNAI</div>
@@ -201,6 +346,39 @@
                             <div class="text-slate-400 text-[10px]">TOTAL QRIS</div>
                             <div class="font-bold text-sky-400 text-sm">Rp${Number(d.totalQris || 0).toLocaleString('id-ID')}</div>
                         </div>
+                    </div>
+
+                    <div class="border border-slate-700 rounded-xl overflow-hidden">
+                        <div class="bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-slate-300 uppercase border-b border-slate-700">RINCIAN GRAMAN (AMBIL & SISA GRAM)</div>
+                        <table class="w-full text-xs text-center border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900/60 text-slate-400 text-[10px]">
+                                    <th class="p-2 border border-slate-700">BAHAN</th>
+                                    <th class="p-2 border border-slate-700">STOK AWAL (GR)</th>
+                                    <th class="p-2 border border-slate-700">AMBIL GRAM</th>
+                                    <th class="p-2 border border-slate-700">SISA GRAM</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-2 border border-slate-700 font-bold text-amber-400">DANCOW</td>
+                                    <td class="p-2 border border-slate-700">${Number(d.dancowGram || 0).toLocaleString('id-ID')} gr</td>
+                                    <td class="p-2 border border-slate-700 text-red-400">${Number(d.ambilDancow || 0).toLocaleString('id-ID')} gr</td>
+                                    <td class="p-2 border border-slate-700 font-bold text-emerald-400">${Number(d.sisaDancow ?? d.dancowGram ?? 0).toLocaleString('id-ID')} gr</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 border border-slate-700 font-bold text-sky-400">SKM</td>
+                                    <td class="p-2 border border-slate-700">${Number(d.skmGram || 0).toLocaleString('id-ID')} gr</td>
+                                    <td class="p-2 border border-slate-700 text-red-400">${Number(d.ambilSkm || 0).toLocaleString('id-ID')} gr</td>
+                                    <td class="p-2 border border-slate-700 font-bold text-emerald-400">${Number(d.sisaSkm ?? d.skmGram ?? 0).toLocaleString('id-ID')} gr</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-300 uppercase mb-1.5">KARTU STOK PRODUK</div>
+                        ${stokHTML}
                     </div>
                 </div>
             `;
@@ -214,13 +392,50 @@
 
         function downloadMasterExcel() {
             let wb = XLSX.utils.book_new();
-            let dataArr = [["REKAPITULASI MASTER SELURUH CABANG KOPSUN"]];
+            let dataArr = [
+                ["REKAPITULASI MASTER SELURUH CABANG KOPSUN"],
+                ["AKSES", "PEGAWAI", "GERAI", "LOKASI", "TANGGAL", "TARGET SEWA", "TUNAI", "QRIS", "TOTAL OMSET", "PENGELUARAN", "BERSIH", "DANCOW SISA (GR)", "SKM SISA (GR)"]
+            ];
+
+            staffList.forEach((st, idx) => {
+                const d = cloudDataCache[st.id] || cloudDataCache[String(st.id)] || {};
+                const tunai = Number(d.totalTunai || 0);
+                const qris = Number(d.totalQris || 0);
+                const omset = tunai + qris;
+                const peng = Number(d.totalPengeluaranVal || 0);
+                dataArr.push([
+                    `${idx + 1}/7`,
+                    st.name,
+                    st.gerai,
+                    st.lokasi,
+                    d.tanggal || '-',
+                    Number(d.targetSewa || st.target || 0),
+                    tunai,
+                    qris,
+                    omset,
+                    peng,
+                    omset - peng,
+                    Number(d.sisaDancow ?? d.dancowGram ?? 0),
+                    Number(d.sisaSkm ?? d.skmGram ?? 0)
+                ]);
+            });
+
             let ws = XLSX.utils.aoa_to_sheet(dataArr);
             XLSX.utils.book_append_sheet(wb, ws, "Rekap Master");
             XLSX.writeFile(wb, `Rekap_Master_Kopsun.xlsx`);
         }
 
-        window.onload = fetchDataFromCloud;
+        // Sinkronisasi Real-Time otomatis setiap 5 detik & saat tab kembali aktif
+        window.onload = () => {
+            fetchDataFromCloud();
+            setInterval(() => {
+                if (!document.hidden) fetchDataFromCloud();
+            }, 5000);
+        };
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) fetchDataFromCloud();
+        });
     </script>
 </body>
 </html>
