@@ -36,17 +36,14 @@
             <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
                 <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Total Pemasukan Kotor</div>
                 <div id="totalOmset" class="text-xl sm:text-2xl font-bold text-emerald-400">Rp0</div>
-                <div class="text-[11px] text-slate-400 mt-1">Gabungan Tunai & QRIS</div>
             </div>
             <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
                 <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Total Pengeluaran</div>
                 <div id="totalPengeluaran" class="text-xl sm:text-2xl font-bold text-red-400">Rp0</div>
-                <div class="text-[11px] text-slate-400 mt-1">Seluruh Cabang</div>
             </div>
             <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
                 <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Pendapatan Bersih (Netto)</div>
                 <div id="totalNetto" class="text-xl sm:text-2xl font-bold text-blue-400">Rp0</div>
-                <div class="text-[11px] text-slate-400 mt-1">Omset Kotor - Pengeluaran</div>
             </div>
             <div class="bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-700 shadow">
                 <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Cabang Aktif Melapor</div>
@@ -56,9 +53,8 @@
         </div>
 
         <div class="bg-slate-800 rounded-2xl border border-slate-700 shadow-xl overflow-hidden">
-            <div class="p-4 sm:p-6 border-b border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div class="p-4 sm:p-6 border-b border-slate-700 flex justify-between items-center">
                 <h2 class="text-base sm:text-lg font-bold">REKAPAN LAPORAN 7 PEGAWAI / CABANG</h2>
-                <span class="text-xs text-slate-400">Klik "Cek Detail" untuk memeriksa rincian transaksi masing-masing pegawai</span>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -78,16 +74,6 @@
                     <tbody id="rekapTableBody" class="divide-y divide-slate-700">
                         <tr><td colspan="9" class="p-6 text-center text-slate-400">Menghubungkan ke Google Spreadsheet...</td></tr>
                     </tbody>
-                    <tfoot>
-                        <tr class="bg-slate-900/80 font-bold text-xs sm:text-sm">
-                            <td colspan="4" class="p-3 sm:p-4 text-right uppercase">TOTAL KESELURUHAN (7 CABANG):</td>
-                            <td class="p-3 sm:p-4 text-right text-blue-400" id="footTunai">Rp0</td>
-                            <td class="p-3 sm:p-4 text-right text-sky-400" id="footQris">Rp0</td>
-                            <td class="p-3 sm:p-4 text-right text-red-400" id="footPengeluaran">Rp0</td>
-                            <td class="p-3 sm:p-4 text-right text-emerald-400" id="footBersih">Rp0</td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
                 </table>
             </div>
         </div>
@@ -111,13 +97,13 @@
         const GSHEET_URL = "https://script.google.com/macros/s/AKfycbwNO32MTPeQxQirXj_csL-6eXRJDBB0JBdQV0RSzQtzlF4OVk2rJTAPCDjxB_QhD38D/exec";
 
         const staffList = [
-            {id: 1, name: 'HILMI', gerai: 'ALFA', lokasi: 'CIBIRU HILIR', target: 711000},
-            {id: 2, name: 'RIZKI', gerai: 'INDOMARET', lokasi: 'MARGAASIH', target: 650000},
-            {id: 3, name: 'DANI', gerai: 'ALFAMART', lokasi: 'BUAH BATU', target: 800000},
-            {id: 4, name: 'FAJAR', gerai: 'YOMART', lokasi: 'CICALENGKA', target: 600000},
-            {id: 5, name: 'ANDI', gerai: 'ALFAMIDI', lokasi: 'RANCAEKEK', target: 750000},
-            {id: 6, name: 'BUDI', gerai: 'INDOMARET', lokasi: 'UJUNGBERUNG', target: 700000},
-            {id: 7, name: 'SITI', gerai: 'ALFAMART', lokasi: 'ANTAPANI', target: 850000}
+            {id: 1, name: 'HILMI', gerai: 'ALFAMART', lokasi: 'CIBIRU HILIR', target: 711000},
+            {id: 2, name: 'FADHIL', gerai: 'ALFAMIDI', lokasi: 'CIPADUNG', target: 650000},
+            {id: 3, name: 'IFFAN', gerai: 'YOMART', lokasi: 'CIPADUNG', target: 600000},
+            {id: 4, name: 'NOVA', gerai: 'ALFAMART', lokasi: 'PILAR BIRU', target: 700000},
+            {id: 5, name: 'RIZKI', gerai: 'ALFAMART', lokasi: 'VILLA BANDUNG INDAH', target: 750000},
+            {id: 6, name: 'ZAKI', gerai: 'ALFAMART', lokasi: 'PERMATA BIRU', target: 680000},
+            {id: 7, name: 'SUPYAN/UJE', gerai: 'PUJASERA', lokasi: 'CIGURUWIK', target: 800000}
         ];
 
         let cloudDataCache = {};
@@ -132,52 +118,28 @@
             try {
                 const res = await fetch(GSHEET_URL);
                 const data = await res.json();
-                if (data && Object.keys(data).length > 0) {
+                if (data) {
                     cloudDataCache = data;
-                    localStorage.setItem('kopsun_cloud_cache', JSON.stringify(data));
                     renderRekap(data);
                     document.getElementById('lastSyncTime').innerText = 'Sinkron: Berhasil dari Spreadsheet';
-                } else {
-                    loadLocalCache();
                 }
             } catch (err) {
-                console.warn("Gagal ambil dari Cloud, memuat cache lokal...", err);
-                loadLocalCache();
-            }
-        }
-
-        function loadLocalCache() {
-            const cached = localStorage.getItem('kopsun_cloud_cache');
-            if (cached) {
-                cloudDataCache = JSON.parse(cached);
-                renderRekap(cloudDataCache);
-                document.getElementById('lastSyncTime').innerText = 'Mode Offline (Cache Terakhir)';
-            } else {
-                let localObj = {};
-                staffList.forEach(st => {
-                    let s = localStorage.getItem('kopsun_report_staff_' + st.id);
-                    if (s) localObj[st.id] = JSON.parse(s);
-                });
-                cloudDataCache = localObj;
-                renderRekap(localObj);
-                document.getElementById('lastSyncTime').innerText = 'Mode Lokal Browser';
+                console.warn("Gagal ambil dari Cloud", err);
+                document.getElementById('lastSyncTime').innerText = 'Gagal terhubung';
             }
         }
 
         function renderRekap(dataObj) {
             let tbody = '';
-            let sumOmset = 0;
-            let sumTunai = 0;
-            let sumQris = 0;
-            let sumPengeluaran = 0;
-            let sumBersih = 0;
-            let activeCount = 0;
+            let sumOmset = 0, sumPengeluaran = 0, sumBersih = 0, activeCount = 0;
 
             staffList.forEach((st, idx) => {
                 const d = dataObj[st.id] || dataObj[String(st.id)] || null;
+                let hasData = d && ((Number(d.totalPendapatanKotor) || 0) > 0 || (Number(d.totalPengeluaranVal) || 0) > 0);
+
                 let tunai = 0, qris = 0, totalPemasukan = 0, pengeluaran = 0, bersih = 0, tgl = '-';
 
-                if (d) {
+                if (hasData) {
                     activeCount++;
                     tunai = Number(d.totalTunai || 0);
                     qris = Number(d.totalQris || 0);
@@ -187,15 +149,13 @@
                     tgl = d.tanggal || '-';
                 }
 
-                sumTunai += tunai;
-                sumQris += qris;
                 sumOmset += totalPemasukan;
                 sumPengeluaran += pengeluaran;
                 sumBersih += bersih;
 
                 tbody += `
                     <tr class="hover:bg-slate-700/40 transition">
-                        <td class="p-3 sm:p-4 font-bold text-amber-400">${idx + 1}/8</td>
+                        <td class="p-3 sm:p-4 font-bold text-amber-400">${idx + 1}/7</td>
                         <td class="p-3 sm:p-4">
                             <div class="font-bold text-slate-100">${st.name}</div>
                             <div class="text-[11px] text-slate-400">${st.gerai} - ${st.lokasi}</div>
@@ -207,7 +167,7 @@
                         <td class="p-3 sm:p-4 text-right text-red-400">Rp${pengeluaran.toLocaleString('id-ID')}</td>
                         <td class="p-3 sm:p-4 text-right font-bold text-emerald-400">Rp${bersih.toLocaleString('id-ID')}</td>
                         <td class="p-3 sm:p-4 text-center">
-                            ${d ? `<button onclick="openDetail(${st.id})" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow cursor-pointer">Cek Detail</button>` : `<span class="text-slate-500 italic text-xs">Belum input</span>`}
+                            ${hasData ? `<button onclick="openDetail(${st.id})" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow cursor-pointer">Cek Detail</button>` : `<span class="text-slate-500 italic text-xs">Belum input</span>`}
                         </td>
                     </tr>
                 `;
@@ -218,11 +178,6 @@
             document.getElementById('totalPengeluaran').innerText = 'Rp' + sumPengeluaran.toLocaleString('id-ID');
             document.getElementById('totalNetto').innerText = 'Rp' + sumBersih.toLocaleString('id-ID');
             document.getElementById('totalCabangAktif').innerText = activeCount + ' / 7';
-
-            document.getElementById('footTunai').innerText = 'Rp' + sumTunai.toLocaleString('id-ID');
-            document.getElementById('footQris').innerText = 'Rp' + sumQris.toLocaleString('id-ID');
-            document.getElementById('footPengeluaran').innerText = 'Rp' + sumPengeluaran.toLocaleString('id-ID');
-            document.getElementById('footBersih').innerText = 'Rp' + sumBersih.toLocaleString('id-ID');
             lucide.createIcons();
         }
 
@@ -235,8 +190,7 @@
                 <div class="space-y-3">
                     <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-1">
                         <div class="font-bold text-amber-400">${st.name} (${st.gerai} - ${st.lokasi})</div>
-                        <div class="text-slate-300">Tanggal Laporan: ${d.tanggal}</div>
-                        <div class="text-slate-300">Target Sewa: Rp${Number(st.target).toLocaleString('id-ID')}</div>
+                        <div class="text-slate-300">Tanggal: ${d.tanggal}</div>
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-center">
                         <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
@@ -247,11 +201,6 @@
                             <div class="text-slate-400 text-[10px]">TOTAL QRIS</div>
                             <div class="font-bold text-sky-400 text-sm">Rp${Number(d.totalQris || 0).toLocaleString('id-ID')}</div>
                         </div>
-                    </div>
-                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-1">
-                        <div class="font-bold text-slate-200">Bahan Tambahan:</div>
-                        <div class="text-slate-300">Dancow Gram: <b>${d.dancowGram || 0} gr</b></div>
-                        <div class="text-slate-300">SKM Gram: <b>${d.skmGram || 0} gr</b></div>
                     </div>
                 </div>
             `;
@@ -265,28 +214,10 @@
 
         function downloadMasterExcel() {
             let wb = XLSX.utils.book_new();
-            let dataArr = [
-                ["REKAPITULASI MASTER SELURUH CABANG KOPSUN"],
-                ["No", "Pegawai", "Gerai", "Lokasi", "Tanggal", "Tunai", "QRIS", "Total Pendapatan", "Pengeluaran", "Pendapatan Bersih"]
-            ];
-
-            staffList.forEach((st, idx) => {
-                const d = cloudDataCache[st.id] || cloudDataCache[String(st.id)] || null;
-                if (d) {
-                    let tunai = Number(d.totalTunai || 0);
-                    let qris = Number(d.totalQris || 0);
-                    let tot = tunai + qris;
-                    let peng = Number(d.totalPengeluaranVal || 0);
-                    let bersih = tot - peng;
-                    dataArr.push([idx + 1, st.name, st.gerai, st.lokasi, d.tanggal, tunai, qris, tot, peng, bersih]);
-                } else {
-                    dataArr.push([idx + 1, st.name, st.gerai, st.lokasi, "-", 0, 0, 0, 0, 0]);
-                }
-            });
-
+            let dataArr = [["REKAPITULASI MASTER SELURUH CABANG KOPSUN"]];
             let ws = XLSX.utils.aoa_to_sheet(dataArr);
             XLSX.utils.book_append_sheet(wb, ws, "Rekap Master");
-            XLSX.writeFile(wb, `Rekap_Master_Kopsun_${new Date().toISOString().slice(0,10)}.xlsx`);
+            XLSX.writeFile(wb, `Rekap_Master_Kopsun.xlsx`);
         }
 
         window.onload = fetchDataFromCloud;
