@@ -22,17 +22,24 @@
                         <span class="text-base font-bold tracking-wide">KOPSUN POS</span>
                         <span id="badgeAkses" class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-semibold border border-amber-500/30">Memuat...</span>
                     </div>
-                    <div class="text-xs text-emerald-400 flex items-center gap-1 mt-0.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="dotStatus"></span>
-                        <span id="syncStatusText">Menghubungkan ke Cloud...</span>
+                    <div class="text-xs text-emerald-400 flex items-center gap-2 mt-0.5">
+                        <span class="flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="dotStatus"></span>
+                            <span id="syncStatusText">Menghubungkan ke Cloud...</span>
+                        </span>
+                        <span class="text-slate-500">|</span>
+                        <span class="text-amber-300 font-mono text-[11px]" id="countdownReset" title="Form otomatis di-reset pada jam 00:00">Reset 00:00 dalam --:--:--</span>
                     </div>
                 </div>
             </div>
 
             <!-- TOMBOL AKSI -->
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="manualSaveToCloud()" class="bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
-                    <i data-lucide="cloud-upload" class="w-4 h-4"></i> Simpan Laporan
+                <button onclick="manualSaveToCloud(false)" class="bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                    <i data-lucide="cloud-upload" class="w-4 h-4"></i> Simpan
+                </button>
+                <button onclick="manualSaveToCloud(true)" class="bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer" title="Upload laporan ke Cloud dan kirim otomatis ke Email Owner">
+                    <i data-lucide="mail-check" class="w-4 h-4"></i> Upload & Kirim Email
                 </button>
                 <button onclick="loadDataFromCloud()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer" title="Tarik data terbaru">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i> Tarik Data
@@ -232,7 +239,15 @@
 
         let activeStaff = JSON.parse(localStorage.getItem('kopsun_active_staff') || 'null');
         if (!activeStaff) {
-            activeStaff = { staffId: "1", namaPegawai: "HILMI", gerai: "ALFA", lokasi: "CIBIRU HILIR", targetSewa: "711000" };
+            activeStaff = { staffId: "1", namaPegawai: "HILMI", gerai: "ALFAMART", lokasi: "CIBIRU HILIR", targetSewa: "711000" };
+        }
+
+        function getTodayString() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
         }
 
         document.getElementById('badgeAkses').innerText = `Akses ${activeStaff.staffId}/7: ${activeStaff.namaPegawai}`;
@@ -240,7 +255,7 @@
         document.getElementById('infoLokasi').innerText = activeStaff.lokasi;
         document.getElementById('infoTarget').innerText = 'Rp' + Number(activeStaff.targetSewa || 0).toLocaleString('id-ID');
         document.getElementById('infoPegawai').innerText = activeStaff.namaPegawai;
-        document.getElementById('inputTanggal').valueAsDate = new Date();
+        document.getElementById('inputTanggal').value = getTodayString();
 
         // Tabel Pemasukan (30 baris)
         const pemBody = document.getElementById('tabelPemasukanBody');
@@ -330,8 +345,9 @@
             loadDataFromCloud();
         }
 
+        // Mengambil data otomatis per hari
         async function loadDataFromCloud() {
-            document.getElementById('syncStatusText').innerText = 'Mengambil data dari Cloud...';
+            document.getElementById('syncStatusText').innerText = 'Mengambil data hari ini...';
             document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
 
             try {
@@ -343,15 +359,11 @@
 
                 if (cloudData && cloudData[uniqueKey]) {
                     restoreData(cloudData[uniqueKey]);
-                    document.getElementById('syncStatusText').innerText = 'Sinkron Cloud Aktif';
-                    document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-emerald-500';
-                } else if (cloudData && cloudData[activeStaff.staffId]) {
-                    restoreData(cloudData[activeStaff.staffId]);
-                    document.getElementById('syncStatusText').innerText = 'Sinkron Cloud Aktif';
+                    document.getElementById('syncStatusText').innerText = 'Data Harian Sinkron';
                     document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-emerald-500';
                 } else {
                     resetFormFields();
-                    document.getElementById('syncStatusText').innerText = 'Data Baru (Tanggal Kosong)';
+                    document.getElementById('syncStatusText').innerText = 'Siap Input Hari Baru';
                     document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-sky-500';
                 }
             } catch (err) {
@@ -453,15 +465,20 @@
             };
         }
 
-        async function manualSaveToCloud() {
+        // Simpan ke Cloud & Opsi Kirim Email Otomatis
+        async function manualSaveToCloud(sendEmail = false) {
             calculateAll();
-            document.getElementById('syncStatusText').innerText = 'Menyimpan ke Spreadsheet...';
+            document.getElementById('syncStatusText').innerText = sendEmail ? 'Mengupload & Mengirim Email...' : 'Menyimpan ke Cloud...';
             document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
 
             try {
                 let currentDate = document.getElementById('inputTanggal').value;
                 let uniqueKey = activeStaff.staffId + "_" + currentDate;
-                let payload = { ...globalReportData, staffId: uniqueKey };
+                let payload = { 
+                    ...globalReportData, 
+                    staffId: uniqueKey,
+                    sendEmailNow: sendEmail 
+                };
 
                 const response = await fetch(GSHEET_URL, {
                     method: 'POST',
@@ -471,9 +488,11 @@
                 
                 const result = await response.json();
                 if(result.status === "success") {
-                    document.getElementById('syncStatusText').innerText = 'Tercatat di Spreadsheet Cloud';
+                    document.getElementById('syncStatusText').innerText = sendEmail ? 'Terkirim ke Cloud & Email!' : 'Tersimpan di Cloud';
                     document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-emerald-500';
-                    alert('Sukses! Data laporan berhasil disimpan ke Google Spreadsheet.');
+                    alert(sendEmail 
+                        ? 'Sukses! Laporan berhasil di-upload ke Spreadsheet dan dikirim ke Email Owner.' 
+                        : 'Sukses! Data laporan berhasil disimpan ke Google Spreadsheet.');
                 } else {
                     throw new Error(result.message || "Gagal simpan");
                 }
@@ -483,6 +502,34 @@
                 document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-red-500';
                 alert('Gagal tersimpan ke Spreadsheet. Periksa koneksi internet Anda.');
             }
+        }
+
+        // OTOMATIS HAPUS / RESET FORM TEPAT JAM 12 MALAM (00:00:00)
+        let lastCheckedDay = getTodayString();
+        function startMidnightAutoResetWatcher() {
+            setInterval(async () => {
+                const now = new Date();
+                const currentDay = getTodayString();
+
+                // Hitung mundur menuju jam 00:00:00 besok
+                const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+                const diff = midnight - now;
+                const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
+                const mins = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                const secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+                document.getElementById('countdownReset').innerText = `Reset 00:00 dalam ${hrs}:${mins}:${secs}`;
+
+                // Jika tanggal berganti melewati jam 12 malam (00:00)
+                if (currentDay !== lastCheckedDay) {
+                    lastCheckedDay = currentDay;
+                    // 1. Auto-upload sisa data hari kemarin + kirim email sebelum di-reset
+                    await manualSaveToCloud(true);
+                    // 2. Kosongkan form & ganti tanggal ke hari baru
+                    resetFormFields();
+                    document.getElementById('inputTanggal').value = currentDay;
+                    document.getElementById('syncStatusText').innerText = 'Auto-Reset 00:00 Selesai (Hari Baru)';
+                }
+            }, 1000);
         }
 
         function exportExcel() {
@@ -505,6 +552,7 @@
 
         window.onload = () => {
             loadDataFromCloud();
+            startMidnightAutoResetWatcher();
         };
     </script>
 </body>
