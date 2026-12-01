@@ -3,29 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kopsun POS - Pilih Akses</title>
+    <title>KOPSUN POS - Kopi Sunda Management System</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Animasi Logo Kopi Sunda (Mekar & Melayang Halus) */
+        @keyframes bloomLeftBack {
+            0% { opacity: 0; transform: translate(15px, 20px) rotate(12deg) scale(0.8); }
+            100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+        @keyframes bloomLeftFront {
+            0% { opacity: 0; transform: translate(20px, 15px) rotate(18deg) scale(0.8); }
+            100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+        @keyframes bloomTeal {
+            0% { opacity: 0; transform: translate(-10px, 22px) rotate(-15deg) scale(0.75); }
+            100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+        @keyframes bloomRight {
+            0% { opacity: 0; transform: translate(-20px, 15px) rotate(-18deg) scale(0.8); }
+            100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes fadeUpText {
+            0% { opacity: 0; transform: translateY(8px); letter-spacing: 0.25em; }
+            100% { opacity: 1; transform: translateY(0); letter-spacing: 0.14em; }
+        }
+
+        .logo-wrapper {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+        .petal-left-back {
+            transform-origin: 95px 115px;
+            animation: bloomLeftBack 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .petal-left-front {
+            transform-origin: 95px 125px;
+            animation: bloomLeftFront 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+            opacity: 0;
+        }
+        .petal-teal {
+            transform-origin: 100px 120px;
+            animation: bloomTeal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+            opacity: 0;
+        }
+        .petal-right {
+            transform-origin: 105px 125px;
+            animation: bloomRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+            opacity: 0;
+        }
+        .logo-text-anim {
+            animation: fadeUpText 1s ease-out 0.45s forwards;
+            opacity: 0;
+        }
+
+        /* Hover interaktif pada logo */
+        .logo-card:hover .petal-teal {
+            filter: brightness(1.12);
+            transition: filter 0.3s ease;
+        }
+    </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans select-none">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-8 text-center space-y-6">
-        <div class="inline-flex p-3.5 bg-amber-500/20 text-amber-500 rounded-2xl shadow-inner">
-            <i data-lucide="store" class="w-10 h-10"></i>
-        </div>
-        <div>
-            <h1 class="text-2xl font-black tracking-tight">KOPSUN POS SYSTEM</h1>
-            <p class="text-slate-400 text-xs mt-1">Sistem Laporan Omset Harian & Kartu Stok Real-Time</p>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between p-4 font-sans select-none relative overflow-x-hidden">
+
+    <!-- Latar Cahaya Halus -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[520px] bg-teal-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-amber-600/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full py-6">
+        
+        <!-- LOGO ANIMASI KOPI SUNDA (100% KODE SVG + CSS) -->
+        <div class="logo-card flex flex-col items-center mb-8 cursor-pointer group" onclick="replayLogoAnim()">
+            <div class="logo-wrapper relative flex flex-col items-center">
+                <!-- Lingkaran Glow Belakang -->
+                <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-slate-900/90 border border-slate-700/80 shadow-[0_0_40px_rgba(45,180,174,0.18)] flex flex-col items-center justify-center p-4 backdrop-blur-md transition duration-300 group-hover:border-teal-500/50">
+                    
+                    <svg id="kopsunSvg" viewBox="0 0 200 165" class="w-32 h-28 sm:w-36 sm:h-32 overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 1. Kelopak Kiri Atas (Cokelat Tua Hangat) -->
+                        <path class="petal-left-back"
+                              d="M 94 106 C 68 85, 62 52, 69 24 C 92 22, 111 33, 120 48 C 102 58, 92 80, 94 106 Z"
+                              fill="#57311D" />
+
+                        <!-- 2. Kelopak Kiri Bawah (Cokelat Espresso Gelap) -->
+                        <path class="petal-left-front"
+                              d="M 96 125 C 55 123, 38 92, 46 53 C 68 63, 86 88, 96 125 Z"
+                              fill="#381E11" />
+
+                        <!-- 3. Lengkungan Daun Tosca / Turquoise (2 Gradasi Warna Seperti Asli) -->
+                        <g class="petal-teal">
+                            <!-- Bagian Kiri Lengkungan (Tosca Lebih Gelap) -->
+                            <path d="M 101 118 C 82 88, 88 45, 118 32 L 126 53 C 107 62, 102 88, 101 118 Z"
+                                  fill="#279691" />
+                            <!-- Bagian Kanan Atas Lengkungan (Tosca Cerah) -->
+                            <path d="M 118 32 C 133 25, 150 24, 162 27 L 160 49 C 148 47, 136 48, 126 53 Z"
+                                  fill="#39B8B2" />
+                        </g>
+
+                        <!-- 4. Kelopak Kanan Bawah (Biji Kopi Cokelat Terbelah) -->
+                        <g class="petal-right">
+                            <!-- Sisi Kiri Biji Kopi (Cokelat Sedang) -->
+                            <path d="M 103 125 C 102 85, 125 58, 163 54 C 154 88, 132 112, 103 125 Z"
+                                  fill="#663921" />
+                            <!-- Sisi Kanan Biji Kopi (Cokelat Gelap) -->
+                            <path d="M 106 126 C 134 114, 156 90, 165 57 C 173 94, 152 124, 106 126 Z"
+                                  fill="#3E2214" />
+                        </g>
+
+                        <!-- Teks "kopi sunda" di bawah logo -->
+                        <text x="100" y="152"
+                              text-anchor="middle"
+                              fill="#E2E8F0"
+                              font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+                              font-weight="700"
+                              font-size="18.5"
+                              class="logo-text-anim">kopi sunda</text>
+                    </svg>
+
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-teal-400 bg-teal-500/10 border border-teal-500/20 px-3 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
+                    Sistem Laporan & Stok 7 Cabang
+                </span>
+            </div>
         </div>
 
-        <div class="space-y-3.5 pt-2">
-            <a href="login-pegawai.html" class="w-full bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-lg shadow-amber-600/30 flex items-center justify-center gap-2 text-sm cursor-pointer">
-                <i data-lucide="user" class="w-5 h-5"></i> Masuk Sebagai Pegawai / Cabang
-            </a>
-            <a href="login-owner.html" class="w-full bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-slate-200 font-semibold py-3.5 rounded-xl transition duration-200 flex items-center justify-center gap-2 border border-slate-600 text-sm cursor-pointer">
-                <i data-lucide="shield-alert" class="w-5 h-5"></i> Masuk Sebagai Owner
-            </a>
+        <!-- MENU PILIHAN PORTAL AKSES -->
+        <div class="w-full bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl backdrop-blur-md space-y-4">
+            <div class="text-center space-y-1 pb-2 border-b border-slate-800">
+                <h1 class="text-lg sm:text-xl font-bold text-white tracking-wide">PILIH PORTAL LOGIN</h1>
+                <p class="text-xs text-slate-400">Silakan masuk sesuai hak akses gerai atau pusat kontrol</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                
+                <!-- TOMBOL PORTAL PEGAWAI (7 CABANG) -->
+                <a href="login-pegawai.html" class="group bg-slate-800/80 hover:bg-amber-600/20 border border-slate-700 hover:border-amber-500/60 p-4 rounded-xl transition duration-200 flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <div class="p-2.5 bg-amber-500/20 text-amber-400 rounded-lg group-hover:scale-110 transition">
+                            <i data-lucide="store" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-900 text-amber-400 border border-slate-700">7 Cabang</span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm text-white group-hover:text-amber-300 transition">Portal Pegawai</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Input omset harian, pengeluaran, & kartu stok produk</p>
+                    </div>
+                    <div class="flex items-center gap-1 text-xs font-semibold text-amber-400 pt-1">
+                        <span>Masuk Pegawai</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i>
+                    </div>
+                </a>
+
+                <!-- TOMBOL PORTAL OWNER -->
+                <a href="login-owner.html" class="group bg-slate-800/80 hover:bg-teal-600/20 border border-slate-700 hover:border-teal-500/60 p-4 rounded-xl transition duration-200 flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <div class="p-2.5 bg-teal-500/20 text-teal-400 rounded-lg group-hover:scale-110 transition">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-900 text-teal-400 border border-slate-700">Owner</span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm text-white group-hover:text-teal-300 transition">Dashboard Owner</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Pantau omset global, target sewa, gramasi, & detail cabang</p>
+                    </div>
+                    <div class="flex items-center gap-1 text-xs font-semibold text-teal-400 pt-1">
+                        <span>Masuk Owner</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i>
+                    </div>
+                </a>
+
+            </div>
+
+            <!-- INFO DAFTAR 7 GERAI AKTIF -->
+            <div class="pt-3 border-t border-slate-800/80">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2 text-center">Titik Gerai Kopi Sunda Terdaftar</div>
+                <div class="flex flex-wrap justify-center gap-1.5 text-[10px] text-slate-400">
+                    <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700/70">1. Cibiru Hilir</span>
+                    <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700/70">2. Alfamidi Cipadung</span>
+                    <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700/70">3. Yomart Cipadung</span>
+                    <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700/70">4. Pilar Biru</span>
+                    <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700/70">5. Villa Bandung Indah</span>
+                    <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700/70">6. Permata Biru</span>
+                    <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700/70">7. Pujasera Ciguruwik</span>
+                </div>
+            </div>
         </div>
-    </div>
-    <script>lucide.createIcons();</script>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 text-center text-[11px] text-slate-500 py-2">
+        &copy; 2026 Kopi Sunda (KOPSUN POS) &bull; Real-time Cloud System
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Fungsi untuk memutar ulang animasi mekar saat logo diklik
+        function replayLogoAnim() {
+            const svg = document.getElementById('kopsunSvg');
+            const clone = svg.cloneNode(true);
+            svg.parentNode.replaceChild(clone, svg);
+        }
+    </script>
 </body>
 </html>
