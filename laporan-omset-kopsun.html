@@ -10,7 +10,6 @@
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen p-2 sm:p-4 font-sans select-none">
     <div class="max-w-[1400px] mx-auto space-y-4">
-        
         <!-- TOPBAR -->
         <div class="bg-slate-800 p-3 sm:p-4 rounded-xl border border-slate-700 shadow-lg flex flex-wrap justify-between items-center gap-3 no-print">
             <div class="flex items-center gap-3">
@@ -32,7 +31,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- TOMBOL AKSI -->
             <div class="flex flex-wrap items-center gap-2">
                 <button onclick="manualSaveToCloud(false)" class="bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
@@ -55,7 +53,6 @@
                 </button>
             </div>
         </div>
-
         <!-- JUDUL & TANGGAL -->
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-md flex flex-col sm:flex-row justify-between items-center gap-4">
             <h1 class="text-xl sm:text-2xl font-black tracking-wider text-center sm:text-left w-full">LAPORAN OMSET HARIAN KOPSUN</h1>
@@ -65,13 +62,10 @@
                 <input type="date" id="inputTanggal" class="bg-transparent text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer" onchange="onTanggalChange()">
             </div>
         </div>
-
         <!-- GRID UTAMA -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            
             <!-- TABEL PEMASUKAN & PENGELUARAN -->
-            <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-                
+            <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">    
                 <!-- TABEL PEMASUKAN -->
                 <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 shadow-md space-y-3">
                     <div class="border border-slate-600 rounded-lg overflow-hidden">
@@ -118,6 +112,10 @@
                             <tbody id="tabelPemasukanBody"></tbody>
                         </table>
                     </div>
+
+                    <button onclick="tambahBarisPemasukan()" class="w-full bg-slate-700 hover:bg-slate-600 text-amber-400 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer border border-slate-600">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah Kolom Pemasukan
+                    </button>
                 </div>
 
                 <!-- TABEL PENGELUARAN -->
@@ -137,6 +135,10 @@
                             <tbody id="tabelPengeluaranBody"></tbody>
                         </table>
                     </div>
+
+                    <button onclick="tambahBarisPengeluaran()" class="w-full bg-slate-700 hover:bg-slate-600 text-amber-400 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer border border-slate-600">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah Kolom Pengeluaran
+                    </button>
                 </div>
 
             </div>
@@ -194,39 +196,17 @@
 
         <!-- KARTU STOK PRODUK (SAMPAI HARI KE-30) -->
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-md space-y-3">
-            <h2 class="text-sm font-bold uppercase text-amber-400 tracking-wider">KARTU STOK PRODUK (HARI 1 - 30)</h2>
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <h2 class="text-sm font-bold uppercase text-amber-400 tracking-wider">KARTU STOK PRODUK (HARI 1 - 30)</h2>
+                <button onclick="tambahKolomProduk()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah Kolom Produk
+                </button>
+            </div>
             <div class="overflow-x-auto border border-slate-600 rounded-lg max-h-[500px]">
                 <table class="w-full text-[11px] text-center border-collapse min-w-[1200px]">
-                    <thead class="sticky top-0 z-10">
-                        <tr class="bg-slate-900 text-slate-300">
-                            <th rowspan="2" class="p-2 border border-slate-600 w-24 align-middle">TANGGAL</th>
-                            <th colspan="4" class="p-1 border border-slate-600">KOPI</th>
-                            <th colspan="4" class="p-1 border border-slate-600">DANCOW CUP</th>
-                            <th colspan="4" class="p-1 border border-slate-600">COKLAT</th>
-                            <th colspan="4" class="p-1 border border-slate-600">MATCHA</th>
-                            <th colspan="4" class="p-1 border border-slate-600">UBE</th>
-                            <th colspan="4" class="p-1 border border-slate-600">RED VELVET</th>
-                            <th colspan="4" class="p-1 border border-slate-600">TARO</th>
-                            <th colspan="4" class="p-1 border border-slate-600">AREN</th>
-                            <th colspan="4" class="p-1 border border-slate-600">BLUE MATCHA</th>
-                            <th colspan="4" class="p-1 border border-slate-600">CREAMER</th>
-                        </tr>
-                        <tr class="bg-slate-950 text-slate-400 text-[9px]">
-                            <script>
-                                let subHeaderHTML = '';
-                                for(let p=0; p<10; p++) {
-                                    subHeaderHTML += `
-                                        <th class="p-1 border border-slate-600">Masuk</th>
-                                        <th class="p-1 border border-slate-600">Harga</th>
-                                        <th class="p-1 border border-slate-600">Keluar</th>
-                                        <th class="p-1 border border-slate-600">Sisa</th>
-                                    `;
-                                }
-                                document.write(subHeaderHTML);
-                            </script>
-                        </tr>
-                    </thead>
+                    <thead class="sticky top-0 z-10" id="stokProdukHead"></thead>
                     <tbody id="stokProdukBody"></tbody>
+                    <tfoot class="sticky bottom-0 z-10 bg-slate-950 font-bold text-amber-400" id="stokProdukFoot"></tfoot>
                 </table>
             </div>
         </div>
@@ -257,11 +237,11 @@
         document.getElementById('infoPegawai').innerText = activeStaff.namaPegawai;
         document.getElementById('inputTanggal').value = getTodayString();
 
-        // Tabel Pemasukan (30 baris)
+        // Tabel Pemasukan (30 baris awal + bisa ditambah)
         const pemBody = document.getElementById('tabelPemasukanBody');
-        let pemHTML = '';
-        for (let i = 1; i <= 30; i++) {
-            pemHTML += `
+        let jumlahBarisPem = 30;
+        function buatHTMLBarisPemasukan(i) {
+            return `
                 <tr class="hover:bg-slate-700/30">
                     <td class="p-1 border border-slate-700 text-center text-slate-400">${i}</td>
                     <td class="p-1 border border-slate-700"><input type="text" class="w-full bg-transparent focus:outline-none pem-ket" data-row="${i}" placeholder="..."></td>
@@ -273,13 +253,26 @@
                 </tr>
             `;
         }
-        pemBody.innerHTML = pemHTML;
+        function initTabelPemasukan(total = 30) {
+            jumlahBarisPem = total;
+            let pemHTML = '';
+            for (let i = 1; i <= jumlahBarisPem; i++) {
+                pemHTML += buatHTMLBarisPemasukan(i);
+            }
+            pemBody.innerHTML = pemHTML;
+        }
+        function tambahBarisPemasukan() {
+            jumlahBarisPem++;
+            pemBody.insertAdjacentHTML('beforeend', buatHTMLBarisPemasukan(jumlahBarisPem));
+            calculateAll();
+        }
+        initTabelPemasukan(30);
 
-        // Tabel Pengeluaran (32 baris)
+        // Tabel Pengeluaran (32 baris awal + bisa ditambah)
         const pengBody = document.getElementById('tabelPengeluaranBody');
-        let pengHTML = '';
-        for (let i = 1; i <= 32; i++) {
-            pengHTML += `
+        let jumlahBarisPeng = 32;
+        function buatHTMLBarisPengeluaran(i) {
+            return `
                 <tr class="hover:bg-slate-700/30">
                     <td class="p-1 border border-slate-700 text-center text-slate-400">${i}</td>
                     <td class="p-1 border border-slate-700"><input type="text" class="w-full bg-transparent focus:outline-none peng-ket" data-row="${i}" placeholder="..."></td>
@@ -287,27 +280,150 @@
                 </tr>
             `;
         }
-        pengBody.innerHTML = pengHTML;
+        function initTabelPengeluaran(total = 32) {
+            jumlahBarisPeng = total;
+            let pengHTML = '';
+            for (let i = 1; i <= jumlahBarisPeng; i++) {
+                pengHTML += buatHTMLBarisPengeluaran(i);
+            }
+            pengBody.innerHTML = pengHTML;
+        }
+        function tambahBarisPengeluaran() {
+            jumlahBarisPeng++;
+            pengBody.insertAdjacentHTML('beforeend', buatHTMLBarisPengeluaran(jumlahBarisPeng));
+            calculateAll();
+        }
+        initTabelPengeluaran(32);
 
-        // Kartu Stok Produk (Sampai Hari ke-30)
-        const stokBody = document.getElementById('stokProdukBody');
-        let stokHTML = '';
-        for(let r=1; r<=30; r++) {
-            stokHTML += `
-                <tr class="hover:bg-slate-700/30">
-                    <td class="p-2 border border-slate-700 font-semibold text-amber-400">Hari ke-${r}</td>
-            `;
-            for(let p=0; p<10; p++) {
-                stokHTML += `
-                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-in" data-row="${r}" data-prod="${p}" value="0"></td>
-                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-hrg" data-row="${r}" data-prod="${p}" value="0"></td>
-                    <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-out" data-row="${r}" data-prod="${p}" value="0"></td>
-                    <td class="p-1 border border-slate-700 font-semibold text-amber-300 stok-sisa" id="stok_sisa_${r}_${p}">0</td>
+        // Daftar Kolom Kartu Stok Produk (Dinamis & Otomatis Hitung Sisa)
+        let produkStokList = [
+            "KOPI", "DANCOW CUP", "COKLAT", "MATCHA", "UBE",
+            "RED VELVET", "TARO", "AREN", "BLUE MATCHA", "CREAMER"
+        ];
+
+        function renderStokProdukTable(savedStokMatrix = null) {
+            const thead = document.getElementById('stokProdukHead');
+            const tbody = document.getElementById('stokProdukBody');
+            const tfoot = document.getElementById('stokProdukFoot');
+
+            let topHeader = `<tr class="bg-slate-900 text-slate-300"><th rowspan="2" class="p-2 border border-slate-600 w-24 align-middle">TANGGAL</th>`;
+            let subHeader = `<tr class="bg-slate-950 text-slate-400 text-[9px]">`;
+
+            produkStokList.forEach((namaProd) => {
+                topHeader += `<th colspan="4" class="p-1 border border-slate-600 min-w-[140px]">${namaProd}</th>`;
+                subHeader += `
+                    <th class="p-1 border border-slate-600">Masuk</th>
+                    <th class="p-1 border border-slate-600">Harga</th>
+                    <th class="p-1 border border-slate-600">Keluar</th>
+                    <th class="p-1 border border-slate-600">Sisa</th>
+                `;
+            });
+            topHeader += `</tr>`;
+            subHeader += `</tr>`;
+            thead.innerHTML = topHeader + subHeader;
+
+            let bodyHTML = '';
+            for (let r = 1; r <= 30; r++) {
+                bodyHTML += `<tr class="hover:bg-slate-700/30"><td class="p-2 border border-slate-700 font-semibold text-amber-400">Hari ke-${r}</td>`;
+                for (let p = 0; p < produkStokList.length; p++) {
+                    let valIn = (savedStokMatrix && savedStokMatrix[r] && savedStokMatrix[r][p]) ? savedStokMatrix[r][p].in : 0;
+                    let valHrg = (savedStokMatrix && savedStokMatrix[r] && savedStokMatrix[r][p]) ? savedStokMatrix[r][p].hrg : 0;
+                    let valOut = (savedStokMatrix && savedStokMatrix[r] && savedStokMatrix[r][p]) ? savedStokMatrix[r][p].out : 0;
+
+                    bodyHTML += `
+                        <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-in" data-row="${r}" data-prod="${p}" value="${valIn}" oninput="calculateStokProduk()"></td>
+                        <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-hrg" data-row="${r}" data-prod="${p}" value="${valHrg}" oninput="calculateStokProduk()"></td>
+                        <td class="p-1 border border-slate-700"><input type="number" class="w-full bg-transparent text-center focus:outline-none stok-out" data-row="${r}" data-prod="${p}" value="${valOut}" oninput="calculateStokProduk()"></td>
+                        <td class="p-1 border border-slate-700 font-semibold text-amber-300 stok-sisa" id="stok_sisa_${r}_${p}">0</td>
+                    `;
+                }
+                bodyHTML += `</tr>`;
+            }
+            tbody.innerHTML = bodyHTML;
+
+            let footHTML = `<tr><td class="p-2 border border-slate-600 text-slate-200">TOTAL</td>`;
+            for (let p = 0; p < produkStokList.length; p++) {
+                footHTML += `
+                    <td class="p-1 border border-slate-600 text-emerald-400" id="tot_stok_in_${p}">0</td>
+                    <td class="p-1 border border-slate-600 text-slate-400">-</td>
+                    <td class="p-1 border border-slate-600 text-red-400" id="tot_stok_out_${p}">0</td>
+                    <td class="p-1 border border-slate-600 text-amber-300" id="tot_stok_sisa_${p}">0</td>
                 `;
             }
-            stokHTML += `</tr>`;
+            footHTML += `</tr>`;
+            tfoot.innerHTML = footHTML;
+
+            calculateStokProduk();
         }
-        stokBody.innerHTML = stokHTML;
+
+        function tambahKolomProduk() {
+            const namaBaru = prompt("Masukkan nama produk baru untuk ditambahkan ke Kartu Stok:");
+            if (!namaBaru || namaBaru.trim() === "") return;
+
+            const currentMatrix = getStokProdukMatrix();
+            produkStokList.push(namaBaru.trim().toUpperCase());
+            renderStokProdukTable(currentMatrix);
+            calculateAll();
+        }
+
+        function calculateStokProduk() {
+            for (let p = 0; p < produkStokList.length; p++) {
+                let runningSisa = 0;
+                let sumIn = 0;
+                let sumOut = 0;
+
+                for (let r = 1; r <= 30; r++) {
+                    const elIn = document.querySelector(`.stok-in[data-row="${r}"][data-prod="${p}"]`);
+                    const elOut = document.querySelector(`.stok-out[data-row="${r}"][data-prod="${p}"]`);
+                    const elSisa = document.getElementById(`stok_sisa_${r}_${p}`);
+
+                    if (!elIn || !elOut || !elSisa) continue;
+
+                    const valIn = Number(elIn.value) || 0;
+                    const valOut = Math.abs(Number(elOut.value) || 0);
+
+                    runningSisa = runningSisa + valIn - valOut;
+                    sumIn += valIn;
+                    sumOut += valOut;
+
+                    elSisa.innerText = runningSisa;
+                    if (runningSisa < 0) {
+                        elSisa.classList.remove('text-amber-300');
+                        elSisa.classList.add('text-red-400');
+                    } else {
+                        elSisa.classList.remove('text-red-400');
+                        elSisa.classList.add('text-amber-300');
+                    }
+                }
+
+                const totInEl = document.getElementById(`tot_stok_in_${p}`);
+                const totOutEl = document.getElementById(`tot_stok_out_${p}`);
+                const totSisaEl = document.getElementById(`tot_stok_sisa_${p}`);
+                if (totInEl) totInEl.innerText = sumIn;
+                if (totOutEl) totOutEl.innerText = sumOut;
+                if (totSisaEl) totSisaEl.innerText = runningSisa;
+            }
+        }
+
+        function getStokProdukMatrix() {
+            let matrix = {};
+            for (let r = 1; r <= 30; r++) {
+                matrix[r] = {};
+                for (let p = 0; p < produkStokList.length; p++) {
+                    const elIn = document.querySelector(`.stok-in[data-row="${r}"][data-prod="${p}"]`);
+                    const elHrg = document.querySelector(`.stok-hrg[data-row="${r}"][data-prod="${p}"]`);
+                    const elOut = document.querySelector(`.stok-out[data-row="${r}"][data-prod="${p}"]`);
+                    matrix[r][p] = {
+                        in: elIn ? Number(elIn.value) || 0 : 0,
+                        hrg: elHrg ? Number(elHrg.value) || 0 : 0,
+                        out: elOut ? Number(elOut.value) || 0 : 0
+                    };
+                }
+            }
+            return matrix;
+        }
+
+        renderStokProdukTable();
 
         let globalReportData = {};
 
@@ -317,6 +433,7 @@
             if (d.skmMasukBulan) document.getElementById('inputSkmMasukBulan').value = d.skmMasukBulan;
 
             if (d.pemasukanRows) {
+                initTabelPemasukan(Math.max(30, d.pemasukanRows.length));
                 d.pemasukanRows.forEach((r, idx) => {
                     let row = idx + 1;
                     if (document.querySelector(`.pem-ket[data-row="${row}"]`)) {
@@ -330,6 +447,7 @@
             }
 
             if (d.pengeluaranRows) {
+                initTabelPengeluaran(Math.max(32, d.pengeluaranRows.length));
                 d.pengeluaranRows.forEach((r, idx) => {
                     let row = idx + 1;
                     if (document.querySelector(`.peng-ket[data-row="${row}"]`)) {
@@ -338,6 +456,16 @@
                     }
                 });
             }
+
+            if (d.produkStokList && Array.isArray(d.produkStokList)) {
+                produkStokList = d.produkStokList;
+            }
+            if (d.stokProdukMatrix) {
+                renderStokProdukTable(d.stokProdukMatrix);
+            } else {
+                calculateStokProduk();
+            }
+
             calculateAll();
         }
 
@@ -345,7 +473,6 @@
             loadDataFromCloud();
         }
 
-        // Mengambil data otomatis per hari
         async function loadDataFromCloud() {
             document.getElementById('syncStatusText').innerText = 'Mengambil data hari ini...';
             document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
@@ -374,8 +501,10 @@
         }
 
         function resetFormFields() {
-            document.querySelectorAll('.pem-ket, .pem-dan, .pem-skm, .pem-tunai, .pem-qris').forEach(el => el.value = el.type === 'number' ? '0' : '');
-            document.querySelectorAll('.peng-ket, .peng-val').forEach(el => el.value = el.type === 'number' ? '0' : '');
+            initTabelPemasukan(30);
+            initTabelPengeluaran(32);
+            document.querySelectorAll('.stok-in, .stok-hrg, .stok-out').forEach(el => el.value = '0');
+            calculateStokProduk();
             calculateAll();
         }
 
@@ -383,26 +512,26 @@
             let totalTunai = 0, totalQris = 0, totalPengeluaran = 0;
             let totalDanKeluar = 0, totalSkmKeluar = 0;
 
-            for (let i = 1; i <= 30; i++) {
-                let dan = Number(document.querySelector(`.pem-dan[data-row="${i}"]`).value) || 0;
-                let skm = Number(document.querySelector(`.pem-skm[data-row="${i}"]`).value) || 0;
-                let tunai = Number(document.querySelector(`.pem-tunai[data-row="${i}"]`).value) || 0;
-                let qris = Number(document.querySelector(`.pem-qris[data-row="${i}"]`).value) || 0;
+            for (let i = 1; i <= jumlahBarisPem; i++) {
+                let dan = Number(document.querySelector(`.pem-dan[data-row="${i}"]`)?.value) || 0;
+                let skm = Number(document.querySelector(`.pem-skm[data-row="${i}"]`)?.value) || 0;
+                let tunai = Number(document.querySelector(`.pem-tunai[data-row="${i}"]`)?.value) || 0;
+                let qris = Number(document.querySelector(`.pem-qris[data-row="${i}"]`)?.value) || 0;
                 
                 totalDanKeluar += dan;
                 totalSkmKeluar += skm;
                 totalTunai += tunai;
                 totalQris += qris;
-                document.getElementById(`pem_tot_${i}`).innerText = 'Rp' + (tunai + qris).toLocaleString('id-ID');
+                const totEl = document.getElementById(`pem_tot_${i}`);
+                if (totEl) totEl.innerText = 'Rp' + (tunai + qris).toLocaleString('id-ID');
             }
 
-            for (let i = 1; i <= 32; i++) {
-                totalPengeluaran += Number(document.querySelector(`.peng-val[data-row="${i}"]`).value) || 0;
+            for (let i = 1; i <= jumlahBarisPeng; i++) {
+                totalPengeluaran += Number(document.querySelector(`.peng-val[data-row="${i}"]`)?.value) || 0;
             }
 
             const totalPendapatanKotor = totalTunai + totalQris;
             const totalPenghasilanBersih = totalPendapatanKotor - totalPengeluaran;
-
             let dancowMasukBulan = Number(document.getElementById('inputDancowMasukBulan').value) || 0;
             let skmMasukBulan = Number(document.getElementById('inputSkmMasukBulan').value) || 0;
             let sisaDan = dancowMasukBulan - totalDanKeluar;
@@ -414,7 +543,6 @@
             const targetSewaVal = Number(activeStaff.targetSewa || 711000);
             const sisaTarget = Math.max(0, targetSewaVal - totalPendapatanKotor);
             const persenTarget = Math.min(100, Math.round((totalPendapatanKotor / targetSewaVal) * 100));
-
             document.getElementById('valTargetSewa').innerText = 'Rp' + targetSewaVal.toLocaleString('id-ID');
             document.getElementById('valOmsetKotor').innerText = 'Rp' + totalPendapatanKotor.toLocaleString('id-ID');
             document.getElementById('valSisaTarget').innerText = 'Rp' + sisaTarget.toLocaleString('id-ID');
@@ -427,21 +555,21 @@
             document.getElementById('cardTotalPenghasilan').innerText = 'Rp' + totalPenghasilanBersih.toLocaleString('id-ID');
 
             let pemasukanRowsData = [];
-            for (let i = 1; i <= 30; i++) {
+            for (let i = 1; i <= jumlahBarisPem; i++) {
                 pemasukanRowsData.push({
-                    ket: document.querySelector(`.pem-ket[data-row="${i}"]`).value,
-                    dan: document.querySelector(`.pem-dan[data-row="${i}"]`).value,
-                    skm: document.querySelector(`.pem-skm[data-row="${i}"]`).value,
-                    tunai: document.querySelector(`.pem-tunai[data-row="${i}"]`).value,
-                    qris: document.querySelector(`.pem-qris[data-row="${i}"]`).value
+                    ket: document.querySelector(`.pem-ket[data-row="${i}"]`)?.value || '',
+                    dan: document.querySelector(`.pem-dan[data-row="${i}"]`)?.value || 0,
+                    skm: document.querySelector(`.pem-skm[data-row="${i}"]`)?.value || 0,
+                    tunai: document.querySelector(`.pem-tunai[data-row="${i}"]`)?.value || 0,
+                    qris: document.querySelector(`.pem-qris[data-row="${i}"]`)?.value || 0
                 });
             }
 
             let pengeluaranRowsData = [];
-            for (let i = 1; i <= 32; i++) {
+            for (let i = 1; i <= jumlahBarisPeng; i++) {
                 pengeluaranRowsData.push({
-                    ket: document.querySelector(`.peng-ket[data-row="${i}"]`).value,
-                    val: document.querySelector(`.peng-val[data-row="${i}"]`).value
+                    ket: document.querySelector(`.peng-ket[data-row="${i}"]`)?.value || '',
+                    val: document.querySelector(`.peng-val[data-row="${i}"]`)?.value || 0
                 });
             }
 
@@ -461,12 +589,14 @@
                 skmMasukBulan,
                 pemasukanRows: pemasukanRowsData,
                 pengeluaranRows: pengeluaranRowsData,
+                produkStokList: produkStokList,
+                stokProdukMatrix: getStokProdukMatrix(),
                 timestamp: new Date().toISOString()
             };
         }
 
-        // Simpan ke Cloud & Opsi Kirim Email Otomatis
         async function manualSaveToCloud(sendEmail = false) {
+            calculateStokProduk();
             calculateAll();
             document.getElementById('syncStatusText').innerText = sendEmail ? 'Mengupload & Mengirim Email...' : 'Menyimpan ke Cloud...';
             document.getElementById('dotStatus').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
@@ -504,14 +634,12 @@
             }
         }
 
-        // OTOMATIS HAPUS / RESET FORM TEPAT JAM 12 MALAM (00:00:00)
         let lastCheckedDay = getTodayString();
         function startMidnightAutoResetWatcher() {
             setInterval(async () => {
                 const now = new Date();
                 const currentDay = getTodayString();
 
-                // Hitung mundur menuju jam 00:00:00 besok
                 const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
                 const diff = midnight - now;
                 const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
@@ -519,12 +647,9 @@
                 const secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
                 document.getElementById('countdownReset').innerText = `Reset 00:00 dalam ${hrs}:${mins}:${secs}`;
 
-                // Jika tanggal berganti melewati jam 12 malam (00:00)
                 if (currentDay !== lastCheckedDay) {
                     lastCheckedDay = currentDay;
-                    // 1. Auto-upload sisa data hari kemarin + kirim email sebelum di-reset
                     await manualSaveToCloud(true);
-                    // 2. Kosongkan form & ganti tanggal ke hari baru
                     resetFormFields();
                     document.getElementById('inputTanggal').value = currentDay;
                     document.getElementById('syncStatusText').innerText = 'Auto-Reset 00:00 Selesai (Hari Baru)';
